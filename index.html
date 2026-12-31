@@ -18,7 +18,7 @@
 
     html, body {
       font-family: 'Inter', sans-serif;
-      background-color: #061c14;
+      background-color: #051811;
       color: #f8fafc;
       margin: 0;
       padding: 0;
@@ -30,7 +30,7 @@
 
     /* Safe-Area Padding für Notch / Home-Indicator */
     .safe-header {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-top: max(0.45rem, env(safe-area-inset-top));
       padding-left: max(0.75rem, env(safe-area-inset-left));
       padding-right: max(0.75rem, env(safe-area-inset-right));
     }
@@ -44,14 +44,14 @@
     /* Smaragdgrüner Filz-Spieltisch */
     .felt-table {
       background:
-        radial-gradient(circle at 50% 42%, rgba(16, 122, 82, 0.92) 0%, rgba(9, 72, 48, 0.96) 52%, rgba(4, 34, 23, 1) 100%),
+        radial-gradient(circle at 50% 42%, rgba(18, 128, 86, 0.92) 0%, rgba(9, 72, 48, 0.96) 54%, rgba(4, 30, 20, 1) 100%),
         repeating-radial-gradient(circle at 0 0, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
       box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.72);
     }
 
     .table-ring {
-      border: 2px solid rgba(251, 191, 36, 0.16);
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(251, 191, 36, 0.18);
+      box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.32), 0 12px 30px rgba(0, 0, 0, 0.25);
     }
 
     /* Responsive Spielkarten mit clamp(...) */
@@ -69,76 +69,65 @@
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.2s ease;
     }
 
-    .playing-card .card-rank {
-      font-size: clamp(0.8rem, 2.6vw, 1.1rem);
-    }
-    .playing-card .card-suit-sm {
-      font-size: clamp(0.7rem, 2.2vw, 0.95rem);
-    }
-    .playing-card .card-suit-lg {
-      font-size: clamp(1.35rem, 4.5vw, 2.15rem);
+    .playing-card .card-rank { font-size: clamp(0.82rem, 2.6vw, 1.12rem); }
+    .playing-card .card-suit-sm { font-size: clamp(0.7rem, 2.2vw, 0.95rem); }
+    .playing-card .card-suit-lg { font-size: clamp(1.35rem, 4.5vw, 2.15rem); }
+
+    .mini-card {
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      line-height: 1;
+      border: 1px solid rgba(15,23,42,0.12);
     }
 
     .opp-card {
-      width: clamp(44px, 12vw, 72px);
-      height: clamp(62px, 17vw, 102px);
+      width: clamp(42px, 11.5vw, 70px);
+      height: clamp(60px, 16vw, 98px);
     }
 
-    /* Querformat auf Smartphones (niedrige Höhe) */
+    /* Querformat auf Smartphones */
     @media (orientation: landscape) and (max-height: 550px) {
       .playing-card {
-        width: clamp(50px, 12vh, 72px);
-        height: clamp(70px, 17vh, 102px);
+        width: clamp(50px, 12.5vh, 72px);
+        height: clamp(70px, 17.5vh, 102px);
         padding: 3px 5px;
       }
       .playing-card .card-rank { font-size: 0.78rem; }
-      .playing-card .card-suit-sm { font-size: 0.68rem; }
+      .playing-card .card-suit-sm { font-size: 0.66rem; }
       .playing-card .card-suit-lg { font-size: 1.2rem; }
-      .opp-card {
-        width: 38px;
-        height: 54px;
-      }
+      .opp-card { width: 38px; height: 54px; }
       .table-ring {
         padding-top: 0.45rem !important;
         padding-bottom: 0.45rem !important;
         min-height: 112px !important;
       }
-      .table-area-box {
-        width: 120px !important;
-        height: 82px !important;
-      }
-      .game-section-gap {
-        gap: 0.25rem !important;
-      }
-      .hand-area-box {
-        min-height: 78px !important;
-      }
-      .opp-hand-box {
-        min-height: 54px !important;
-      }
-      .compact-panel {
-        padding-top: 0.25rem !important;
-        padding-bottom: 0.25rem !important;
-      }
+      .table-area-box { width: 120px !important; height: 82px !important; }
+      .game-section-gap { gap: 0.25rem !important; }
+      .hand-area-box { min-height: 78px !important; }
+      .opp-hand-box { min-height: 54px !important; }
+      .compact-panel { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
     }
 
-    .playing-card.red {
-      color: #dc2626;
-    }
-
-    .playing-card.black {
-      color: #0f172a;
-    }
+    .playing-card.red, .mini-card.red { color: #dc2626; }
+    .playing-card.black, .mini-card.black { color: #0f172a; }
 
     .playing-card.card-back {
-      background:
-        repeating-linear-gradient(
-          45deg,
-          #7f1d1d,
-          #7f1d1d 6px,
-          #991b1b 6px,
-          #991b1b 12px
-        );
+      background: repeating-linear-gradient(
+        45deg,
+        #7f1d1d,
+        #7f1d1d 6px,
+        #991b1b 6px,
+        #991b1b 12px
+      );
       border: 3px solid #f8fafc;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48);
     }
@@ -169,40 +158,66 @@
 
     .hand-card.disabled {
       cursor: default;
-      filter: brightness(0.9);
+      filter: brightness(0.88);
     }
 
-    /* Karten-Animationen */
+    /* ==================== ANIMATIONEN ==================== */
+    /* Austeil-Animation (Deal) für eigene Hand */
+    @keyframes dealToPlayer {
+      0% {
+        opacity: 0;
+        transform: translate(-140px, -160px) scale(0.5) rotate(-24deg);
+      }
+      70% { opacity: 1; }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    /* Austeil-Animation (Deal) für Gegnerhand */
+    @keyframes dealToOpp {
+      0% {
+        opacity: 0;
+        transform: translate(-140px, 120px) scale(0.5) rotate(18deg);
+      }
+      70% { opacity: 1; }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    /* Ausspiel-Animation in die Mitte */
     @keyframes popInCard {
       0% {
         opacity: 0;
-        transform: translateY(28px) scale(0.84) rotate(-6deg);
+        transform: translateY(var(--fromY, 36px)) scale(0.82) rotate(-8deg);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1) rotate(var(--rot, 0deg));
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1) rotate(var(--rot, 0deg));
       }
     }
 
+    /* Pişti Burst Animation */
     @keyframes pistiBurst {
+      0% { opacity: 0; transform: scale(0.42) rotate(-10deg); }
+      18% { opacity: 1; transform: scale(1.14) rotate(3deg); }
+      32% { transform: scale(0.96) rotate(-1deg); }
+      80% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.18) translateY(-22px); }
+    }
+
+    /* Flug-Animation für Stich/Abräumen */
+    @keyframes flyCapture {
       0% {
-        opacity: 0;
-        transform: scale(0.45) rotate(-8deg);
-      }
-      18% {
         opacity: 1;
-        transform: scale(1.12) rotate(3deg);
-      }
-      32% {
-        transform: scale(0.98) rotate(-1deg);
-      }
-      80% {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
+        transform: translate(0, 0) scale(1) rotate(0deg);
       }
       100% {
         opacity: 0;
-        transform: scale(1.15) translateY(-18px);
+        transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.4) rotate(var(--drot, 16deg));
       }
     }
 
@@ -211,8 +226,18 @@
       50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
     }
 
+    .animate-deal-player {
+      opacity: 0;
+      animation: dealToPlayer 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-deal-opp {
+      opacity: 0;
+      animation: dealToOpp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .animate-card-drop {
-      animation: popInCard 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popInCard 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .animate-pisti-burst {
@@ -223,7 +248,6 @@
       animation: pulseGlow 1.8s infinite;
     }
 
-    /* Schöne Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
     ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 999px; }
@@ -231,12 +255,15 @@
 </head>
 <body class="felt-table h-[100dvh] flex flex-col justify-between overflow-hidden">
 
+  <!-- Animations-Layer für fliegende Karten (Stich / Abräumen) -->
+  <div id="fx-layer" class="pointer-events-none fixed inset-0 z-40 overflow-hidden"></div>
+
   <!-- ===================== HEADER ===================== -->
   <header class="safe-header w-full pb-2 flex items-center justify-between bg-black/30 backdrop-blur-md border-b border-white/10 z-40 shrink-0">
     <div class="flex items-center gap-2">
-      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base sm:text-lg shadow-lg">
+      <button onclick="navigateBackFromHeader()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base sm:text-lg shadow-lg active:scale-95 transition">
         P
-      </div>
+      </button>
       <div>
         <div class="font-extrabold tracking-tight text-sm sm:text-lg leading-none flex items-center gap-1.5">
           Pişti
@@ -258,15 +285,22 @@
         <span>Ziel: <strong id="target-score-label" class="text-amber-300">101</strong></span>
       </div>
 
+      <!-- Direkter Button zur Regeln-Unterseite -->
+      <button onclick="openRulesPage()" title="Spielregeln"
+        class="px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-bold transition active:scale-95 flex items-center gap-1">
+        <span>📖</span>
+        <span class="hidden sm:inline">Regeln</span>
+      </button>
+
       <!-- Sound Toggle -->
       <button id="btn-sound-quick" onclick="toggleSound()" title="Sound ein/aus"
-        class="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
+        class="p-2 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
         <span id="sound-icon-quick">🔊</span>
       </button>
 
       <!-- Einstellungen (Zahnrad) -->
-      <button onclick="openSettings()" title="Einstellungen & Regeln"
-        class="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
+      <button onclick="openSettings()" title="Einstellungen"
+        class="p-2 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -280,18 +314,19 @@
 
     <!-- 1. STARTSEITE / LOBBY -->
     <section id="view-lobby" class="w-full max-w-lg mx-auto overflow-y-auto max-h-full py-2 px-1">
-        <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-3">
-            <span>♠</span> <span>♥</span> <span>♦</span> <span>♣</span> Klassisches 1 vs 1
+      <div class="bg-slate-950/65 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl">
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-2.5">
+            <span>♠</span> <span>♥</span> <span>♦</span> <span>♣</span> 1 vs 1 Online & KI
           </div>
           <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">Pişti spielen</h1>
-          <p class="text-sm text-emerald-100/75 mt-1.5">
-            Fordere Freunde per 4-stelligem Raum-Code heraus oder spiele sofort gegen die KI.
+          <p class="text-sm text-emerald-100/75 mt-1">
+            Erstelle einen Raum für Freunde oder starte direkt gegen die KI.
           </p>
         </div>
 
         <!-- Spielername & Zielpunkte -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-emerald-200/80 mb-1.5">Dein Name</label>
             <input id="lobby-name-input" type="text" maxlength="16" placeholder="Spielername..."
@@ -310,19 +345,19 @@
 
         <!-- Sofort spielen gegen KI -->
         <button onclick="startLocalGame()"
-          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2 mb-5">
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2 mb-4">
           <span>🤖</span>
           <span>Sofort gegen KI spielen</span>
         </button>
 
-        <div class="relative flex py-2 items-center mb-5">
+        <div class="relative flex py-1.5 items-center mb-4">
           <div class="flex-grow border-t border-white/15"></div>
           <span class="flex-shrink mx-3 text-xs font-semibold uppercase tracking-wider text-emerald-200/60">Online Multiplayer</span>
           <div class="flex-grow border-t border-white/15"></div>
         </div>
 
         <!-- Online Raum erstellen / beitreten -->
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           <button id="btn-create-room" onclick="createOnlineRoom()"
             class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-2">
             <span>➕</span>
@@ -337,16 +372,101 @@
               Beitreten
             </button>
           </div>
-          <p id="online-status-note" class="text-[11px] text-center text-emerald-200/65">
+          <p id="online-status-note" class="text-[11px] text-center text-emerald-200/70 pt-1">
             Online-Status wird geprüft...
           </p>
         </div>
+
+        <button onclick="openRulesPage()"
+          class="w-full mt-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200 text-xs font-semibold transition">
+          📖 Spielregeln kurz erklärt
+        </button>
       </div>
     </section>
 
-    <!-- 2. WARTEZIMMER (ONLINE HOST) -->
-    <section id="view-waiting" class="hidden w-full max-w-md mx-auto">
-      <div class="bg-slate-950/75 backdrop-blur-xl border border-white/15 rounded-3xl p-7 text-center shadow-2xl">
+    <!-- 2. EIGENE VOLLBILD-UNTERSEITE: REGELN (kurz & knackig) -->
+    <section id="view-rules" class="hidden w-full max-w-2xl mx-auto h-full overflow-y-auto py-3 px-1">
+      <div class="bg-slate-950/80 backdrop-blur-xl border border-white/15 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">Pişti – Kurzregeln</h2>
+            <p class="text-xs text-emerald-200/70 mt-0.5">In 30 Sekunden spielbereit</p>
+          </div>
+          <button onclick="closeRulesPage()"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 shrink-0">
+            ← Zurück
+          </button>
+        </div>
+
+        <div class="space-y-3 text-sm sm:text-base">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-black shrink-0">1</span>
+            <div>
+              <div class="font-bold text-white">Ziel</div>
+              <div class="text-emerald-100/80 text-xs sm:text-sm">Zuerst das Punktelimit (z. B. <strong>101</strong>) erreichen.</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-black shrink-0">2</span>
+            <div>
+              <div class="font-bold text-white">Zug</div>
+              <div class="text-emerald-100/80 text-xs sm:text-sm">4 Karten auf die Hand, abwechselnd <strong>1 Karte</strong> in die Mitte legen.</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-black shrink-0">3</span>
+            <div>
+              <div class="font-bold text-white">Abräumen</div>
+              <div class="text-emerald-100/80 text-xs sm:text-sm">
+                Gleicher Wert wie oben <strong>ODER</strong> ein <strong>Bube (J)</strong> räumt den ganzen Stapel ab.
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="mini-card red"><span>7</span><span>♥</span></span>
+                <span class="text-amber-300 font-bold text-xs">=</span>
+                <span class="mini-card black"><span>7</span><span>♠</span></span>
+                <span class="text-white/40 text-xs px-1">oder</span>
+                <span class="mini-card black"><span>J</span><span>♣</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0">4</span>
+            <div>
+              <div class="font-bold text-amber-300">Pişti</div>
+              <div class="text-emerald-50 text-xs sm:text-sm">
+                Nur <strong>1 Karte</strong> in der Mitte mit derselben Karte abräumen = <strong>+10 Pkt</strong> (Bube auf Bube = <strong>+20 Pkt</strong>).
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-black shrink-0">5</span>
+            <div>
+              <div class="font-bold text-white">Wertung</div>
+              <div class="flex flex-wrap gap-2 mt-1.5 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10"><strong>A</strong> = 1</span>
+                <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10"><strong>J</strong> = 1</span>
+                <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10"><strong>♣2</strong> = 2</span>
+                <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10"><strong>♦10</strong> = 3</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-200"><strong>Meiste Karten</strong> = 3 Pkt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeRulesPage()"
+          class="w-full mt-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-[0.98]">
+          Verstanden – Zurück zum Spiel
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. WARTEZIMMER (ONLINE HOST) -->
+    <section id="view-waiting" class="hidden w-full max-w-md mx-auto px-1">
+      <div class="bg-slate-950/75 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-7 text-center shadow-2xl">
         <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-3xl animate-pulse">
           ⏳
         </div>
@@ -374,7 +494,7 @@
       </div>
     </section>
 
-    <!-- 3. SPIELTISCH -->
+    <!-- 4. SPIELTISCH -->
     <section id="view-game" class="game-section-gap hidden w-full flex-1 flex flex-col justify-between gap-2 sm:gap-3 min-h-0">
 
       <!-- GEGNER-BEREICH -->
@@ -388,7 +508,7 @@
               <div class="flex items-center gap-2">
                 <span id="opp-name" class="font-bold text-sm text-white">Gegner</span>
                 <span id="opp-turn-pill" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  Am Zug
+                  Gegner ist dran
                 </span>
               </div>
               <div class="text-[11px] text-emerald-200/75 flex items-center gap-2">
@@ -405,7 +525,7 @@
         </div>
 
         <!-- Karten des Gegners (verdeckt) -->
-        <div id="opp-hand" class="opp-hand-box flex items-center justify-center -space-x-4 sm:-space-x-5 min-h-[62px] sm:min-h-[82px]"></div>
+        <div id="opp-hand" class="opp-hand-box flex items-center justify-center -space-x-4 sm:-space-x-5 min-h-[62px] sm:min-h-[84px]"></div>
       </div>
 
       <!-- MITTE / TISCH -->
@@ -433,13 +553,13 @@
             <span class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-semibold text-emerald-100">
               Tisch: <strong id="table-count" class="text-amber-300">0</strong>
             </span>
-            <span id="last-action-badge" class="hidden sm:inline-block px-3 py-0.5 rounded-full bg-black/30 border border-white/10 text-[11px] text-emerald-100/80 max-w-[200px] truncate">
+            <span id="last-action-badge" class="hidden sm:inline-block px-3 py-0.5 rounded-full bg-black/30 border border-white/10 text-[11px] text-emerald-100/80 max-w-[210px] truncate">
               Spiel bereit
             </span>
           </div>
         </div>
 
-        <!-- Letzter Stich / Info -->
+        <!-- Letzter Stich / Runde -->
         <div class="flex flex-col items-center gap-1 min-w-[66px] sm:min-w-[96px] text-center">
           <div class="px-2 py-1.5 rounded-2xl bg-black/35 border border-white/10 w-full">
             <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-200/60">Runde</div>
@@ -450,20 +570,9 @@
           </div>
         </div>
 
-        <!-- Letzter Stich / Info -->
-        <div class="flex flex-col items-center gap-1.5 min-w-[78px] sm:min-w-[96px] text-center">
-          <div class="px-2.5 py-2 rounded-2xl bg-black/35 border border-white/10 w-full">
-            <div class="text-[10px] uppercase tracking-wider text-emerald-200/60">Runde</div>
-            <div id="round-number" class="text-lg font-black text-white leading-tight">1</div>
-            <div class="border-t border-white/10 my-1.5"></div>
-            <div class="text-[10px] uppercase tracking-wider text-emerald-200/60">Letzter Stich</div>
-            <div id="last-capturer-label" class="text-[11px] font-bold text-amber-300 truncate">-</div>
-          </div>
-        </div>
-
         <!-- Pişti Burst Overlay -->
         <div id="pisti-overlay" class="pointer-events-none hidden fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div id="pisti-banner" class="px-8 py-5 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 text-slate-950 font-black text-4xl sm:text-6xl tracking-tight shadow-[0_20px_60px_rgba(245,158,11,0.65)] border-4 border-white text-center">
+          <div id="pisti-banner" class="px-8 py-5 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 text-slate-950 font-black text-4xl sm:text-6xl tracking-tight shadow-[0_20px_60px_rgba(245,158,11,0.75)] border-4 border-white text-center">
             PIŞTI! +10
           </div>
         </div>
@@ -484,7 +593,7 @@
               <div class="flex items-center gap-2">
                 <span id="me-name" class="font-bold text-sm text-white">Du</span>
                 <span id="me-turn-pill" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  Dein Zug
+                  Du bist dran
                 </span>
               </div>
               <div class="text-[11px] text-emerald-200/75 flex items-center gap-2">
@@ -505,7 +614,7 @@
 
   <!-- ===================== TOAST NOTIFICATION ===================== -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toast-text" class="px-4 py-2.5 rounded-xl bg-slate-950/95 border border-amber-400/40 text-white text-xs sm:text-sm font-semibold shadow-2xl">
+    <div id="toast-text" class="px-4 py-2.5 rounded-xl bg-slate-950/95 border border-amber-400/40 text-white text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap">
       Hinweis
     </div>
   </div>
@@ -526,6 +635,9 @@
           class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition active:scale-95">
           Nächste Runde starten
         </button>
+        <p id="waiting-host-note" class="hidden text-center text-xs text-emerald-200/70 py-1">
+          Warte darauf, dass der Host die nächste Runde startet...
+        </p>
         <button onclick="leaveToLobby()"
           class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition active:scale-95">
           Zurück zur Lobby
@@ -534,11 +646,11 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: EINSTELLUNGEN & REGELN ===================== -->
+  <!-- ===================== MODAL: EINSTELLUNGEN ===================== -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-slate-950 border border-white/15 rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-black text-white">Einstellungen & Regeln</h2>
+        <h2 class="text-xl font-black text-white">Einstellungen</h2>
         <button onclick="closeSettings()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm">✕</button>
       </div>
 
@@ -558,7 +670,7 @@
       <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-4">
         <div>
           <div class="font-bold text-sm text-white">Sound-Effekte</div>
-          <div class="text-[11px] text-emerald-200/70">Kartenlegen, Stich & Pişti-Fanfare</div>
+          <div class="text-[11px] text-emerald-200/70">Kartenlegen, Austeilen & Pişti-Fanfare</div>
         </div>
         <button id="btn-sound-settings" onclick="toggleSound()"
           class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">
@@ -567,7 +679,7 @@
       </div>
 
       <!-- Punktelimit -->
-      <div class="mb-5">
+      <div class="mb-4">
         <label class="block text-xs font-semibold text-emerald-200/80 mb-1.5">Punktelimit (Standard: 101)</label>
         <div class="grid grid-cols-3 gap-2">
           <button onclick="setTargetScore(51)" data-score="51" class="score-limit-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">51</button>
@@ -576,15 +688,11 @@
         </div>
       </div>
 
-      <!-- Regeln -->
-      <div class="p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/20 space-y-2 text-xs text-emerald-100/90 leading-relaxed mb-5">
-        <h3 class="font-extrabold text-amber-300 text-sm mb-1">Spielregeln (Pişti)</h3>
-        <p>• <strong>Ziel:</strong> Erreiche zuerst das Punktelimit (Standard: 101 Punkte).</p>
-        <p>• <strong>Stechen:</strong> Lege eine Karte mit demselben Wert wie die oberste Karte in der Mitte oder einen <strong>Buben (J)</strong>, um den gesamten Stapel zu nehmen.</p>
-        <p>• <strong>Pişti (+10):</strong> Liegt nur <strong>1 Karte</strong> in der Mitte und du stichst sie mit demselben Wert (kein Bube auf eine normale Karte).</p>
-        <p>• <strong>Buben-Pişti (+20):</strong> Liegt nur 1 Bube in der Mitte und du legst einen zweiten Buben darauf.</p>
-        <p>• <strong>Punktewertungen:</strong> Ass = 1 P., Bube = 1 P., Kreuz 2 (♣2) = 2 P., Karo 10 (♦10) = 3 P., meiste Karten = 3 P.</p>
-      </div>
+      <!-- Link zur Regeln-Unterseite -->
+      <button onclick="closeSettings(); openRulesPage();"
+        class="w-full mb-3 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+        <span>📖</span> <span>Kurzregeln öffnen</span>
+      </button>
 
       <button onclick="leaveToLobby(); closeSettings();"
         class="w-full py-3 rounded-2xl bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-sm transition">
@@ -608,6 +716,8 @@
     let soundEnabled = true;
     let audioCtx = null;
     let mode = 'lobby'; // 'lobby' | 'local' | 'online'
+    let currentView = 'lobby';
+    let previousView = 'lobby';
     let myRole = 0; // 0 = Host / Ich, 1 = Gast / KI
     let playerName = 'Spieler';
     let targetScore = 101;
@@ -616,6 +726,12 @@
     let botTimer = null;
     let toastTimer = null;
 
+    // Animations-Tracking
+    let lastDealSeq = -1;
+    let lastCaptureId = null;
+    let lastShownEventId = null;
+    let lastTableCount = 0;
+
     // Firebase Variablen
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'pisti-multiplayer-app';
     let db = null;
@@ -623,10 +739,9 @@
     let currentUser = null;
     let firebaseReady = false;
 
-    // Spielzustand
     let gameState = null;
 
-    // -------------------- HILFSFUNKTIONEN --------------------
+    // -------------------- AUDIO (Web Audio API) --------------------
     function playSound(type) {
       if (!soundEnabled) return;
       try {
@@ -644,8 +759,20 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'deal') {
+          for (let i = 0; i < 4; i++) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(360 + i * 35, now + i * 0.09);
+            osc.frequency.exponentialRampToValueAtTime(140, now + i * 0.09 + 0.06);
+            gain.gain.setValueAtTime(0.08, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.07);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.08);
+          }
         } else if (type === 'capture') {
-          [320, 460].forEach((freq, i) => {
+          [320, 480].forEach((freq, i) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
@@ -670,6 +797,37 @@
       } catch (e) { /* Audio optional */ }
     }
 
+    // -------------------- FX: STICH-FLUGANIMATION --------------------
+    function triggerCaptureAnimation(byRole) {
+      const tableEl = document.getElementById('table-cards-area');
+      const targetEl = document.getElementById(byRole === myRole ? 'me-panel' : 'opp-panel');
+      const fxLayer = document.getElementById('fx-layer');
+      if (!tableEl || !targetEl || !fxLayer) return;
+
+      const tRect = tableEl.getBoundingClientRect();
+      const dRect = targetEl.getBoundingClientRect();
+      const startX = tRect.left + tRect.width / 2 - 36;
+      const startY = tRect.top + tRect.height / 2 - 50;
+      const dx = (dRect.left + dRect.width / 2) - (tRect.left + tRect.width / 2);
+      const dy = (dRect.top + dRect.height / 2) - (tRect.top + tRect.height / 2);
+
+      for (let i = 0; i < 3; i++) {
+        const ghost = document.createElement('div');
+        ghost.className = 'playing-card card-back';
+        ghost.style.position = 'fixed';
+        ghost.style.left = `${startX + i * 4}px`;
+        ghost.style.top = `${startY - i * 3}px`;
+        ghost.style.width = '70px';
+        ghost.style.height = '98px';
+        ghost.style.setProperty('--dx', `${dx}px`);
+        ghost.style.setProperty('--dy', `${dy}px`);
+        ghost.style.setProperty('--drot', `${(i - 1) * 18}deg`);
+        ghost.style.animation = `flyCapture 0.52s cubic-bezier(0.22, 1, 0.36, 1) ${i * 45}ms forwards`;
+        fxLayer.appendChild(ghost);
+        setTimeout(() => ghost.remove(), 650);
+      }
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       document.getElementById('toast-text').textContent = msg;
@@ -682,6 +840,7 @@
       }, 2400);
     }
 
+    // -------------------- KARTENLOGIK --------------------
     function createDeck() {
       const deck = [];
       for (const suit of SUITS) {
@@ -710,7 +869,7 @@
       const hand1 = deck.splice(0, 4);
 
       return {
-        status: 'playing', // 'waiting' | 'playing' | 'round_over' | 'game_over'
+        status: 'playing',
         roundNumber,
         targetScore: target,
         turn: starterIndex,
@@ -724,8 +883,11 @@
         jackPistis: [0, 0],
         scores: [...prevScores],
         lastCapturer: null,
-        lastAction: 'Neue Runde gestartet',
-        lastEvent: null, // { type: 'pisti'|'jack_pisti', by: idx, id: timestamp }
+        lastPlayedBy: null,
+        dealSeq: 1,
+        captureEvent: null,
+        lastAction: 'Neue Runde – Karten ausgeteilt',
+        lastEvent: null,
         roundSummary: null,
         winnerIndex: null,
         updatedAt: Date.now()
@@ -752,7 +914,7 @@
       const note = document.getElementById('online-status-note');
       try {
         if (typeof __firebase_config === 'undefined') {
-          note.textContent = 'Hinweis: KI-Modus sofort bereit (Online-Server nicht konfiguriert).';
+          note.textContent = 'Offline/KI sofort bereit (kein Online-Server konfiguriert).';
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -768,14 +930,14 @@
         currentUser = auth.currentUser;
         firebaseReady = Boolean(currentUser);
         note.textContent = firebaseReady
-          ? 'Online-Server verbunden ✓ – Bereit für 1 vs 1'
-          : 'Online-Modus momentan nicht verfügbar – KI-Modus bereit';
+          ? 'Online-Multiplayer bereit ✓ (1 vs 1 Live-Sync)'
+          : 'Online momentan nicht erreichbar – KI-Modus bereit';
       } catch (e) {
         note.textContent = 'KI-Modus sofort spielbar (Online-Verbindung fehlgeschlagen).';
       }
     }
 
-    // -------------------- KARTEN RENDERING --------------------
+    // -------------------- RENDERING --------------------
     function renderCardHTML(card, extraClasses = '', styleAttr = '') {
       const colorClass = SUIT_COLOR[card.suit];
       const sym = SUIT_SYMBOL[card.suit];
@@ -810,18 +972,27 @@
       banner.classList.add('animate-pisti-burst');
       playSound('pisti');
       showToast(`${actorName} macht ein ${isJackPisti ? 'Buben-Pişti (+20)' : 'Pişti (+10)'}!`);
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-      }, 1750);
+      setTimeout(() => overlay.classList.add('hidden'), 1750);
     }
-
-    let lastShownEventId = null;
 
     function renderGame() {
       if (!gameState) return;
       const oppRole = myRole === 0 ? 1 : 0;
 
-      // Badges & Header
+      // Neue Karten ausgeteilt?
+      const isFreshDeal = (gameState.dealSeq || 0) !== lastDealSeq && gameState.status === 'playing';
+      if (isFreshDeal) {
+        lastDealSeq = gameState.dealSeq || 0;
+        playSound('deal');
+      }
+
+      // Stich-Fluganimation auslösen
+      if (gameState.captureEvent && gameState.captureEvent.id !== lastCaptureId) {
+        lastCaptureId = gameState.captureEvent.id;
+        triggerCaptureAnimation(gameState.captureEvent.by);
+      }
+
+      // Header & Badges
       const badge = document.getElementById('mode-badge');
       badge.classList.remove('hidden');
       badge.textContent = mode === 'online' ? `RAUM ${roomCode}` : 'VS KI';
@@ -840,10 +1011,8 @@
 
       document.getElementById('me-score').textContent = gameState.scores[myRole];
       document.getElementById('opp-score').textContent = gameState.scores[oppRole];
-
       document.getElementById('me-captured-count').textContent = gameState.captured[myRole].length;
       document.getElementById('opp-captured-count').textContent = gameState.captured[oppRole].length;
-
       document.getElementById('me-pisti-count').textContent = gameState.pistis[myRole] + gameState.jackPistis[myRole];
       document.getElementById('opp-pisti-count').textContent = gameState.pistis[oppRole] + gameState.jackPistis[oppRole];
 
@@ -855,7 +1024,7 @@
       document.getElementById('me-panel').classList.toggle('border-amber-400/70', isMyTurn);
       document.getElementById('opp-panel').classList.toggle('border-amber-400/70', gameState.status === 'playing' && gameState.turn === oppRole);
 
-      // Nachziehstapel & Tisch
+      // Stapel & Tisch
       const deckLen = gameState.deck.length;
       document.getElementById('deck-count-badge').textContent = deckLen;
       document.getElementById('deck-stack').style.opacity = deckLen > 0 ? '1' : '0.18';
@@ -867,6 +1036,7 @@
 
       // Tischkarten rendern
       const tableArea = document.getElementById('table-cards-area');
+      const fromY = gameState.lastPlayedBy === myRole ? '48px' : '-48px';
       if (gameState.table.length === 0) {
         tableArea.innerHTML = `
           <div class="playing-card !bg-transparent !shadow-none border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-xs font-semibold">
@@ -884,7 +1054,7 @@
             html += renderCardHTML(
               gameState.table[i],
               'absolute animate-card-drop',
-              `--rot:${rot}deg; transform: translate(${offset}px, ${-offset}px) rotate(${rot}deg); z-index:${i + 1};`
+              `--fromY:${fromY}; --tx:${offset}px; --ty:${-offset}px; --rot:${rot}deg; z-index:${i + 1};`
             );
           } else {
             html += `<div class="playing-card card-back absolute" style="transform: translate(${offset - 4}px, ${offset}px) rotate(${rot}deg); z-index:${i + 1};"></div>`;
@@ -892,19 +1062,24 @@
         }
         tableArea.innerHTML = html;
       }
+      lastTableCount = gameState.table.length;
 
-      // Gegnerhand (verdeckt)
+      // Gegnerhand (verdeckt) mit Austeil-Animation
       const oppHand = gameState.hands[oppRole] || [];
-      document.getElementById('opp-hand').innerHTML = oppHand.map(() =>
-        `<div class="playing-card opp-card card-back"></div>`
-      ).join('');
+      document.getElementById('opp-hand').innerHTML = oppHand.map((_, idx) => {
+        const anim = isFreshDeal ? `animate-deal-opp` : '';
+        const delay = isFreshDeal ? `style="animation-delay:${idx * 90 + 40}ms"` : '';
+        return `<div class="playing-card opp-card card-back ${anim}" ${delay}></div>`;
+      }).join('');
 
-      // Eigene Hand
+      // Eigene Hand mit Austeil-Animation
       const myHand = gameState.hands[myRole] || [];
       const handEl = document.getElementById('player-hand');
       handEl.innerHTML = myHand.map((card, idx) => {
         const cls = isMyTurn ? 'hand-card playable' : 'hand-card disabled';
-        return `<div onclick="onPlayerCardClick(${idx})">${renderCardHTML(card, cls)}</div>`;
+        const anim = isFreshDeal ? 'animate-deal-player' : '';
+        const delay = isFreshDeal ? `style="animation-delay:${idx * 95}ms"` : '';
+        return `<div class="${anim}" ${delay} onclick="onPlayerCardClick(${idx})">${renderCardHTML(card, cls)}</div>`;
       }).join('');
 
       // Pişti Event anzeigen
@@ -963,18 +1138,22 @@
       document.getElementById('round-breakdown').innerHTML = row(0) + row(1);
 
       const nextBtn = document.getElementById('btn-next-round');
+      const waitNote = document.getElementById('waiting-host-note');
       if (isGameOver) {
-        nextBtn.textContent = 'Neues Match starten';
+        nextBtn.textContent = 'Revanche starten';
         nextBtn.classList.remove('hidden');
+        waitNote.classList.add('hidden');
       } else if (mode === 'online' && myRole !== 0) {
         nextBtn.classList.add('hidden');
+        waitNote.classList.remove('hidden');
       } else {
         nextBtn.textContent = 'Nächste Runde starten';
         nextBtn.classList.remove('hidden');
+        waitNote.classList.add('hidden');
       }
     }
 
-    // -------------------- SPIELLOGIK --------------------
+    // -------------------- SPIELZUG --------------------
     function applyMove(role, cardIndex) {
       if (!gameState || gameState.status !== 'playing' || gameState.turn !== role) return false;
       const hand = gameState.hands[role];
@@ -1002,11 +1181,13 @@
       }
 
       table.push(card);
+      gameState.lastPlayedBy = role;
 
       if (captured) {
         const won = table.splice(0, table.length);
         gameState.captured[role].push(...won);
         gameState.lastCapturer = role;
+        gameState.captureEvent = { by: role, id: Date.now() };
 
         if (isJackPisti) {
           gameState.jackPistis[role]++;
@@ -1018,7 +1199,7 @@
           gameState.lastAction = `${gameState.names[role]}: Pişti (+10)!`;
         } else {
           playSound('capture');
-          gameState.lastAction = `${gameState.names[role]} nimmt ${won.length} Karten (${card.rank}${SUIT_SYMBOL[card.suit]})`;
+          gameState.lastAction = `${gameState.names[role]} nimmt ${won.length} Karten`;
         }
       } else {
         playSound('card');
@@ -1028,14 +1209,14 @@
       // Zug wechseln
       gameState.turn = role === 0 ? 1 : 0;
 
-      // Sind beide Hände leer?
+      // Sind beide Hände leer? -> Neue 4 Karten austeilen oder Rundenende
       if (gameState.hands[0].length === 0 && gameState.hands[1].length === 0) {
         if (gameState.deck.length >= 8) {
           gameState.hands[0] = gameState.deck.splice(0, 4);
           gameState.hands[1] = gameState.deck.splice(0, 4);
+          gameState.dealSeq = (gameState.dealSeq || 0) + 1;
           gameState.lastAction = '4 neue Karten ausgeteilt';
         } else {
-          // Rundenende: Restkarten auf dem Tisch gehen an letzten Fänger
           if (gameState.table.length > 0 && gameState.lastCapturer !== null) {
             gameState.captured[gameState.lastCapturer].push(...gameState.table.splice(0, gameState.table.length));
           }
@@ -1085,19 +1266,15 @@
         const top = table.length > 0 ? table[table.length - 1] : null;
 
         let chosen = -1;
-        // 1. Pişti-Chance (ohne Bube zu verschwenden, außer Buben-Pişti)
         if (table.length === 1 && top) {
           chosen = hand.findIndex(c => c.rank === top.rank);
         }
-        // 2. Normaler Stich mit gleichem Wert
         if (chosen === -1 && top) {
           chosen = hand.findIndex(c => c.rank === top.rank && c.rank !== 'J');
         }
-        // 3. Bube spielen, wenn mindestens 2 Karten liegen
         if (chosen === -1 && table.length >= 2) {
           chosen = hand.findIndex(c => c.rank === 'J');
         }
-        // 4. Keine Karte unnötig wegwerfen (Ass/Bube/♣2/♦10 möglichst behalten)
         if (chosen === -1) {
           const safeIdx = hand.findIndex(c => c.rank !== 'J' && c.rank !== 'A' && !(c.suit === 'C' && c.rank === '2') && !(c.suit === 'D' && c.rank === '10'));
           chosen = safeIdx !== -1 ? safeIdx : 0;
@@ -1107,7 +1284,7 @@
           renderGame();
           maybeScheduleBot();
         }
-      }, 850);
+      }, 820);
     }
 
     // -------------------- GLOBALE UI AKTIONEN --------------------
@@ -1124,6 +1301,8 @@
       targetScore = parseInt(document.getElementById('lobby-target-score').value, 10) || 101;
       mode = 'local';
       myRole = 0;
+      lastDealSeq = -1;
+      lastCaptureId = null;
       lastShownEventId = null;
 
       gameState = buildInitialRoundState([0, 0], 1, 0, [playerName, 'Pişti-KI'], targetScore);
@@ -1134,7 +1313,7 @@
 
     window.createOnlineRoom = async () => {
       if (!firebaseReady || !currentUser) {
-        showToast('Online-Modus nicht verfügbar – starte KI-Modus.');
+        showToast('Online-Server nicht verfügbar – starte KI-Modus.');
         return;
       }
       const nameVal = document.getElementById('lobby-name-input').value.trim();
@@ -1143,6 +1322,8 @@
       roomCode = generateRoomCode();
       mode = 'online';
       myRole = 0;
+      lastDealSeq = -1;
+      lastCaptureId = null;
       lastShownEventId = null;
 
       gameState = buildInitialRoundState([0, 0], 1, 0, [playerName, 'Wartet...'], targetScore);
@@ -1160,12 +1341,12 @@
 
     window.joinOnlineRoom = async () => {
       if (!firebaseReady || !currentUser) {
-        showToast('Online-Modus nicht verfügbar.');
+        showToast('Online-Server nicht verfügbar.');
         return;
       }
       const code = document.getElementById('join-code-input').value.trim().toUpperCase();
       if (code.length !== 4) {
-        showToast('Bitte gib einen 4-stelligen Raum-Code ein.');
+        showToast('Bitte gib einen 4-stelligen Code ein.');
         return;
       }
       const nameVal = document.getElementById('lobby-name-input').value.trim();
@@ -1186,6 +1367,8 @@
       roomCode = code;
       mode = 'online';
       myRole = 1;
+      lastDealSeq = -1;
+      lastCaptureId = null;
       lastShownEventId = null;
 
       const names = [data.names[0], playerName];
@@ -1206,6 +1389,7 @@
       roomUnsub = onSnapshot(roomRef, (snap) => {
         if (!snap.exists()) return;
         gameState = snap.data();
+        if (currentView === 'rules') return; // Regeln offen lassen
         if (gameState.status === 'waiting') {
           showView('waiting');
         } else {
@@ -1231,6 +1415,7 @@
           gameState.targetScore
         );
       }
+      lastDealSeq = -1;
       lastShownEventId = null;
       await persistState();
     };
@@ -1258,6 +1443,20 @@
       headerStats.classList.remove('flex');
       document.getElementById('modal-round').classList.add('hidden');
       showView('lobby');
+    };
+
+    window.openRulesPage = () => {
+      if (currentView !== 'rules') previousView = currentView;
+      showView('rules');
+    };
+
+    window.closeRulesPage = () => {
+      showView(previousView || 'lobby');
+      if (previousView === 'game' && gameState) renderGame();
+    };
+
+    window.navigateBackFromHeader = () => {
+      if (currentView === 'rules') closeRulesPage();
     };
 
     window.toggleSound = () => {
@@ -1314,12 +1513,13 @@
     };
 
     function showView(view) {
+      currentView = view;
       document.getElementById('view-lobby').classList.toggle('hidden', view !== 'lobby');
+      document.getElementById('view-rules').classList.toggle('hidden', view !== 'rules');
       document.getElementById('view-waiting').classList.toggle('hidden', view !== 'waiting');
       document.getElementById('view-game').classList.toggle('hidden', view !== 'game');
     }
 
-    // Start
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('lobby-name-input').value = playerName;
       initFirebase();

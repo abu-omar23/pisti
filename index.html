@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Pişti – Online Multiplayer & KI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,16 +13,32 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      touch-action: manipulation;
     }
 
-    body {
+    html, body {
       font-family: 'Inter', sans-serif;
       background-color: #061c14;
       color: #f8fafc;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
-      min-height: 100dvh;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100%;
+      overscroll-behavior: none;
+    }
+
+    /* Safe-Area Padding für Notch / Home-Indicator */
+    .safe-header {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    .safe-main {
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
     /* Smaragdgrüner Filz-Spieltisch */
@@ -38,36 +54,71 @@
       box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.28);
     }
 
-    /* Spielkarten Styling */
+    /* Responsive Spielkarten mit clamp(...) */
     .playing-card {
-      width: 72px;
-      height: 102px;
-      border-radius: 10px;
+      width: clamp(62px, 18vw, 102px);
+      height: clamp(88px, 25.5vw, 144px);
+      border-radius: clamp(8px, 2vw, 12px);
       background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(15, 23, 42, 0.14);
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px 6px;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+      padding: clamp(4px, 1vw, 8px) clamp(5px, 1.2vw, 9px);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.2s ease;
     }
 
-    @media (min-width: 640px) {
+    .playing-card .card-rank {
+      font-size: clamp(0.8rem, 2.6vw, 1.1rem);
+    }
+    .playing-card .card-suit-sm {
+      font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+    }
+    .playing-card .card-suit-lg {
+      font-size: clamp(1.35rem, 4.5vw, 2.15rem);
+    }
+
+    .opp-card {
+      width: clamp(44px, 12vw, 72px);
+      height: clamp(62px, 17vw, 102px);
+    }
+
+    /* Querformat auf Smartphones (niedrige Höhe) */
+    @media (orientation: landscape) and (max-height: 550px) {
       .playing-card {
-        width: 86px;
-        height: 122px;
-        border-radius: 12px;
-        padding: 6px 8px;
+        width: clamp(50px, 12vh, 72px);
+        height: clamp(70px, 17vh, 102px);
+        padding: 3px 5px;
       }
-    }
-
-    @media (min-width: 1024px) {
-      .playing-card {
-        width: 96px;
-        height: 136px;
-        border-radius: 12px;
-        padding: 7px 9px;
+      .playing-card .card-rank { font-size: 0.78rem; }
+      .playing-card .card-suit-sm { font-size: 0.68rem; }
+      .playing-card .card-suit-lg { font-size: 1.2rem; }
+      .opp-card {
+        width: 38px;
+        height: 54px;
+      }
+      .table-ring {
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.45rem !important;
+        min-height: 112px !important;
+      }
+      .table-area-box {
+        width: 120px !important;
+        height: 82px !important;
+      }
+      .game-section-gap {
+        gap: 0.25rem !important;
+      }
+      .hand-area-box {
+        min-height: 78px !important;
+      }
+      .opp-hand-box {
+        min-height: 54px !important;
+      }
+      .compact-panel {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
       }
     }
 
@@ -106,13 +157,14 @@
     }
 
     .hand-card.playable:hover {
-      transform: translateY(-16px) scale(1.05);
+      transform: translateY(-14px) scale(1.04);
       box-shadow: 0 18px 28px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(251, 191, 36, 0.85);
       z-index: 30;
     }
 
     .hand-card.playable:active {
-      transform: translateY(-8px) scale(1.02);
+      transform: translateY(-18px) scale(1.06);
+      box-shadow: 0 16px 26px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(251, 191, 36, 0.95);
     }
 
     .hand-card.disabled {
@@ -177,44 +229,45 @@
     ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 999px; }
   </style>
 </head>
-<body class="felt-table min-h-[100dvh] flex flex-col justify-between">
+<body class="felt-table h-[100dvh] flex flex-col justify-between overflow-hidden">
 
   <!-- ===================== HEADER ===================== -->
-  <header class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between bg-black/30 backdrop-blur-md border-b border-white/10 z-40">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg">
+  <header class="safe-header w-full pb-2 flex items-center justify-between bg-black/30 backdrop-blur-md border-b border-white/10 z-40 shrink-0">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base sm:text-lg shadow-lg">
         P
       </div>
       <div>
-        <div class="font-extrabold tracking-tight text-base sm:text-lg leading-none flex items-center gap-2">
+        <div class="font-extrabold tracking-tight text-sm sm:text-lg leading-none flex items-center gap-1.5">
           Pişti
-          <span id="mode-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hidden">
+          <span id="mode-badge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hidden">
             KI
           </span>
         </div>
-        <div id="header-room-info" class="text-[11px] text-emerald-200/75 leading-tight mt-0.5">
+        <div id="header-room-info" class="text-[10px] sm:text-[11px] text-emerald-200/75 leading-tight mt-0.5">
           Türkisches Kartenspiel
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Aktueller Zug / Zielpunkte -->
-      <div id="target-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-emerald-100">
-        <span>Ziel:</span>
-        <span id="target-score-label" class="font-bold text-amber-300">101</span>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Kompakte Deck- & Ziel-Anzeige im Spiel -->
+      <div id="header-game-stats" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-emerald-100">
+        <span>Deck: <strong id="header-deck-count" class="text-amber-300">40</strong></span>
+        <span class="text-white/25">|</span>
+        <span>Ziel: <strong id="target-score-label" class="text-amber-300">101</strong></span>
       </div>
 
       <!-- Sound Toggle -->
       <button id="btn-sound-quick" onclick="toggleSound()" title="Sound ein/aus"
-        class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
+        class="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
         <span id="sound-icon-quick">🔊</span>
       </button>
 
       <!-- Einstellungen (Zahnrad) -->
       <button onclick="openSettings()" title="Einstellungen & Regeln"
-        class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        class="p-2 sm:p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white transition active:scale-95">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -223,11 +276,10 @@
   </header>
 
   <!-- ===================== HAUPTBEREICH ===================== -->
-  <main class="flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-2 sm:px-4 py-3 relative">
+  <main class="safe-main flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto pt-2 relative overflow-hidden">
 
     <!-- 1. STARTSEITE / LOBBY -->
-    <section id="view-lobby" class="w-full max-w-lg mx-auto">
-      <div class="bg-slate-950/70 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <section id="view-lobby" class="w-full max-w-lg mx-auto overflow-y-auto max-h-full py-2 px-1">
         <div class="text-center mb-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-3">
             <span>♠</span> <span>♥</span> <span>♦</span> <span>♣</span> Klassisches 1 vs 1
@@ -323,11 +375,11 @@
     </section>
 
     <!-- 3. SPIELTISCH -->
-    <section id="view-game" class="hidden w-full flex-1 flex flex-col justify-between gap-2 sm:gap-3">
+    <section id="view-game" class="game-section-gap hidden w-full flex-1 flex flex-col justify-between gap-2 sm:gap-3 min-h-0">
 
       <!-- GEGNER-BEREICH -->
-      <div class="w-full flex flex-col items-center gap-2">
-        <div id="opp-panel" class="w-full max-w-xl flex items-center justify-between px-3.5 py-2 rounded-2xl bg-black/35 border border-white/10 transition">
+      <div class="w-full flex flex-col items-center gap-1.5 shrink-0">
+        <div id="opp-panel" class="compact-panel w-full max-w-xl flex items-center justify-between px-3 py-1.5 rounded-2xl bg-black/35 border border-white/10 transition">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-sm font-bold text-rose-200">
               <span id="opp-avatar">🤖</span>
@@ -353,37 +405,48 @@
         </div>
 
         <!-- Karten des Gegners (verdeckt) -->
-        <div id="opp-hand" class="flex items-center justify-center -space-x-6 sm:-space-x-5 min-h-[72px] sm:min-h-[88px]"></div>
+        <div id="opp-hand" class="opp-hand-box flex items-center justify-center -space-x-4 sm:-space-x-5 min-h-[62px] sm:min-h-[82px]"></div>
       </div>
 
       <!-- MITTE / TISCH -->
-      <div class="table-ring w-full max-w-3xl mx-auto rounded-[2.5rem] px-4 py-5 sm:py-7 flex items-center justify-between gap-2 sm:gap-6 relative min-h-[190px] sm:min-h-[225px]">
+      <div class="table-ring w-full max-w-3xl mx-auto rounded-[2rem] sm:rounded-[2.5rem] px-3 sm:px-6 py-3 sm:py-6 flex items-center justify-between gap-2 sm:gap-6 relative min-h-[150px] sm:min-h-[210px] my-auto">
 
         <!-- Nachziehstapel -->
-        <div class="flex flex-col items-center gap-1.5 min-w-[78px] sm:min-w-[96px]">
+        <div class="flex flex-col items-center gap-1 min-w-[66px] sm:min-w-[96px]">
           <div class="relative flex items-center justify-center">
-            <div id="deck-stack" class="playing-card card-back transform scale-[0.82] sm:scale-90"></div>
-            <div id="deck-count-badge" class="absolute -bottom-2 px-2.5 py-0.5 rounded-full bg-slate-950 border border-amber-400/50 text-amber-300 text-xs font-extrabold shadow-lg">
+            <div id="deck-stack" class="playing-card card-back transform scale-[0.76] sm:scale-90"></div>
+            <div id="deck-count-badge" class="absolute -bottom-1.5 px-2 py-0.5 rounded-full bg-slate-950 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold shadow-lg">
               40
             </div>
           </div>
-          <span class="text-[10px] uppercase tracking-wider font-semibold text-emerald-200/75 mt-1">Stapel</span>
+          <span class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-emerald-200/75 mt-1">Stapel</span>
         </div>
 
         <!-- Karten in der Mitte (Tisch) -->
-        <div class="flex-1 flex flex-col items-center justify-center gap-2">
-          <div id="table-cards-area" class="relative flex items-center justify-center w-[150px] h-[116px] sm:w-[190px] sm:h-[140px]">
-            <div class="w-[72px] h-[102px] sm:w-[86px] sm:h-[122px] rounded-xl border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-xs font-semibold">
+        <div class="flex-1 flex flex-col items-center justify-center gap-1.5">
+          <div id="table-cards-area" class="table-area-box relative flex items-center justify-center w-[132px] h-[102px] sm:w-[190px] sm:h-[146px]">
+            <div class="playing-card !bg-transparent !shadow-none border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-xs font-semibold">
               Leer
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-black/45 border border-white/15 text-xs font-semibold text-emerald-100">
-              Tisch: <strong id="table-count" class="text-amber-300 text-sm">0</strong>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-semibold text-emerald-100">
+              Tisch: <strong id="table-count" class="text-amber-300">0</strong>
             </span>
-            <span id="last-action-badge" class="hidden sm:inline-block px-3 py-1 rounded-full bg-black/30 border border-white/10 text-[11px] text-emerald-100/80 max-w-[200px] truncate">
+            <span id="last-action-badge" class="hidden sm:inline-block px-3 py-0.5 rounded-full bg-black/30 border border-white/10 text-[11px] text-emerald-100/80 max-w-[200px] truncate">
               Spiel bereit
             </span>
+          </div>
+        </div>
+
+        <!-- Letzter Stich / Info -->
+        <div class="flex flex-col items-center gap-1 min-w-[66px] sm:min-w-[96px] text-center">
+          <div class="px-2 py-1.5 rounded-2xl bg-black/35 border border-white/10 w-full">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-200/60">Runde</div>
+            <div id="round-number" class="text-base sm:text-lg font-black text-white leading-tight">1</div>
+            <div class="border-t border-white/10 my-1"></div>
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-200/60">Letzter Stich</div>
+            <div id="last-capturer-label" class="text-[10px] sm:text-[11px] font-bold text-amber-300 truncate">-</div>
           </div>
         </div>
 
@@ -407,12 +470,12 @@
       </div>
 
       <!-- SPIELER-BEREICH -->
-      <div class="w-full flex flex-col items-center gap-2">
+      <div class="w-full flex flex-col items-center gap-1.5 shrink-0">
         <!-- Eigene Hand -->
-        <div id="player-hand" class="flex items-end justify-center gap-1.5 sm:gap-3 min-h-[112px] sm:min-h-[136px] px-1"></div>
+        <div id="player-hand" class="hand-area-box flex items-end justify-center gap-1.5 sm:gap-3 min-h-[96px] sm:min-h-[144px] px-1"></div>
 
         <!-- Eigene Info-Leiste -->
-        <div id="me-panel" class="w-full max-w-xl flex items-center justify-between px-3.5 py-2 rounded-2xl bg-black/40 border border-white/15 transition">
+        <div id="me-panel" class="compact-panel w-full max-w-xl flex items-center justify-between px-3 py-1.5 rounded-2xl bg-black/40 border border-white/15 transition">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/45 flex items-center justify-center text-sm font-bold text-amber-200">
               👤
@@ -492,7 +555,7 @@
       </div>
 
       <!-- Sound -->
-      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-5">
+      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-4">
         <div>
           <div class="font-bold text-sm text-white">Sound-Effekte</div>
           <div class="text-[11px] text-emerald-200/70">Kartenlegen, Stich & Pişti-Fanfare</div>
@@ -501,6 +564,16 @@
           class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">
           AN
         </button>
+      </div>
+
+      <!-- Punktelimit -->
+      <div class="mb-5">
+        <label class="block text-xs font-semibold text-emerald-200/80 mb-1.5">Punktelimit (Standard: 101)</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setTargetScore(51)" data-score="51" class="score-limit-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">51</button>
+          <button onclick="setTargetScore(101)" data-score="101" class="score-limit-btn py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold border border-amber-300 transition">101</button>
+          <button onclick="setTargetScore(151)" data-score="151" class="score-limit-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">151</button>
+        </div>
       </div>
 
       <!-- Regeln -->
@@ -715,13 +788,13 @@
         <div class="playing-card ${colorClass} ${extraClasses}" style="${styleAttr}">
           ${badge}
           <div class="flex flex-col items-start leading-none">
-            <span class="font-black text-sm sm:text-base">${card.rank}</span>
-            <span class="text-xs sm:text-sm">${sym}</span>
+            <span class="card-rank font-black">${card.rank}</span>
+            <span class="card-suit-sm">${sym}</span>
           </div>
-          <div class="text-2xl sm:text-3xl self-center leading-none">${sym}</div>
+          <div class="card-suit-lg self-center leading-none">${sym}</div>
           <div class="flex flex-col items-start leading-none rotate-180">
-            <span class="font-black text-sm sm:text-base">${card.rank}</span>
-            <span class="text-xs sm:text-sm">${sym}</span>
+            <span class="card-rank font-black">${card.rank}</span>
+            <span class="card-suit-sm">${sym}</span>
           </div>
         </div>
       `;
@@ -752,6 +825,10 @@
       const badge = document.getElementById('mode-badge');
       badge.classList.remove('hidden');
       badge.textContent = mode === 'online' ? `RAUM ${roomCode}` : 'VS KI';
+      const headerStats = document.getElementById('header-game-stats');
+      headerStats.classList.remove('hidden');
+      headerStats.classList.add('flex');
+      document.getElementById('header-deck-count').textContent = gameState.deck.length;
       document.getElementById('target-score-label').textContent = gameState.targetScore;
       document.getElementById('header-room-info').textContent =
         mode === 'online' ? `Online-Raum: ${roomCode}` : 'Lokales Spiel gegen KI';
@@ -792,7 +869,7 @@
       const tableArea = document.getElementById('table-cards-area');
       if (gameState.table.length === 0) {
         tableArea.innerHTML = `
-          <div class="w-[72px] h-[102px] sm:w-[86px] sm:h-[122px] rounded-xl border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-xs font-semibold">
+          <div class="playing-card !bg-transparent !shadow-none border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-xs font-semibold">
             Leer
           </div>`;
       } else {
@@ -819,7 +896,7 @@
       // Gegnerhand (verdeckt)
       const oppHand = gameState.hands[oppRole] || [];
       document.getElementById('opp-hand').innerHTML = oppHand.map(() =>
-        `<div class="playing-card card-back transform scale-[0.72] sm:scale-[0.78]"></div>`
+        `<div class="playing-card opp-card card-back"></div>`
       ).join('');
 
       // Eigene Hand
@@ -1176,6 +1253,9 @@
       roomCode = null;
       gameState = null;
       document.getElementById('mode-badge').classList.add('hidden');
+      const headerStats = document.getElementById('header-game-stats');
+      headerStats.classList.add('hidden');
+      headerStats.classList.remove('flex');
       document.getElementById('modal-round').classList.add('hidden');
       showView('lobby');
     };
@@ -1193,7 +1273,28 @@
 
     window.openSettings = () => {
       document.getElementById('settings-name-input').value = playerName;
+      updateTargetScoreButtons(targetScore);
       document.getElementById('modal-settings').classList.remove('hidden');
+    };
+
+    function updateTargetScoreButtons(val) {
+      document.querySelectorAll('.score-limit-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.score, 10) === val;
+        btn.className = active
+          ? 'score-limit-btn py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold border border-amber-300 transition'
+          : 'score-limit-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition';
+      });
+    }
+
+    window.setTargetScore = async (val) => {
+      targetScore = val;
+      document.getElementById('lobby-target-score').value = String(val);
+      updateTargetScoreButtons(val);
+      if (gameState) {
+        gameState.targetScore = val;
+        await persistState();
+      }
+      showToast(`Punktelimit auf ${val} gesetzt`);
     };
 
     window.closeSettings = () => {

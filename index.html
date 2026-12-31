@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Pişti – Online Multiplayer &amp; KI</title>
+  <title>Karten-Spiele Hub – Pişti &amp; Durak</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,14 +12,13 @@
 
   <style>
     :root {
-      --card-w: clamp(58px, 16.5vw, 96px);
+      --card-w: clamp(56px, 15.5vw, 90px);
       --card-h: calc(var(--card-w) * 1.42);
-      --card-sm-w: clamp(40px, 10.5vw, 62px);
+      --card-sm-w: clamp(38px, 10vw, 58px);
       --card-sm-h: calc(var(--card-sm-w) * 1.42);
       --felt-1: #0d5c3d;
       --felt-2: #083d28;
       --felt-3: #042015;
-      --gold: #f59e0b;
     }
 
     * {
@@ -37,21 +36,20 @@
       overflow: hidden;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 50% 38%, rgba(22, 130, 86, 0.55) 0%, transparent 58%),
+        radial-gradient(circle at 50% 34%, rgba(22, 130, 86, 0.55) 0%, transparent 58%),
         radial-gradient(circle at 50% 50%, var(--felt-1) 0%, var(--felt-2) 55%, var(--felt-3) 100%);
       color: #f8fafc;
       touch-action: manipulation;
     }
 
-    input, select, button {
+    input, select {
       user-select: text;
       -webkit-user-select: text;
       touch-action: manipulation;
     }
 
     button {
-      user-select: none;
-      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .safe-app {
@@ -65,7 +63,6 @@
       padding-right: env(safe-area-inset-right);
     }
 
-    /* Subtile Filz-Struktur */
     .felt-overlay {
       position: fixed;
       inset: 0;
@@ -75,7 +72,7 @@
         radial-gradient(rgba(0,0,0,0.08) 1px, transparent 0);
       background-size: 24px 24px;
       background-position: 0 0, 12px 12px;
-      opacity: 0.7;
+      opacity: 0.72;
       z-index: 0;
     }
 
@@ -83,14 +80,14 @@
     .playing-card {
       width: var(--card-w);
       height: var(--card-h);
-      border-radius: clamp(7px, 1.5vw, 12px);
+      border-radius: clamp(7px, 1.4vw, 12px);
       background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(15, 23, 42, 0.14);
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(4px, 1vw, 7px);
+      padding: clamp(3px, 0.9vw, 6px);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
       flex-shrink: 0;
     }
@@ -99,21 +96,14 @@
       width: var(--card-sm-w);
       height: var(--card-sm-h);
       border-radius: clamp(5px, 1vw, 8px);
-      padding: 3px;
+      padding: 2px 3px;
     }
 
     .playing-card.red { color: #dc2626; }
     .playing-card.black { color: #0f172a; }
 
     .playing-card.back {
-      background:
-        repeating-linear-gradient(
-          45deg,
-          #7f1d1d 0px,
-          #7f1d1d 6px,
-          #991b1b 6px,
-          #991b1b 12px
-        );
+      background: repeating-linear-gradient(45deg, #7f1d1d 0px, #7f1d1d 6px, #991b1b 6px, #991b1b 12px);
       border: 3px solid #f8fafc;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
     }
@@ -133,7 +123,7 @@
       align-items: center;
       line-height: 0.95;
       font-weight: 800;
-      font-size: clamp(11px, 2.7vw, 17px);
+      font-size: clamp(10px, 2.5vw, 16px);
     }
 
     .card-corner.bottom {
@@ -146,21 +136,15 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: clamp(22px, 6.2vw, 38px);
+      font-size: clamp(20px, 5.8vw, 36px);
       line-height: 1;
       opacity: 0.94;
       pointer-events: none;
     }
 
-    .playing-card.sm .card-corner {
-      font-size: clamp(9px, 1.8vw, 12px);
-    }
+    .playing-card.sm .card-corner { font-size: clamp(8px, 1.7vw, 11px); }
+    .playing-card.sm .card-center-suit { font-size: clamp(14px, 3.4vw, 22px); }
 
-    .playing-card.sm .card-center-suit {
-      font-size: clamp(15px, 3.6vw, 23px);
-    }
-
-    /* Interaktive Handkarte */
     .hand-card-btn {
       background: none;
       border: none;
@@ -168,71 +152,56 @@
       cursor: pointer;
       outline: none;
       position: relative;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
     }
 
     .hand-card-btn:not(:disabled):hover,
     .hand-card-btn:not(:disabled):focus-visible {
-      transform: translateY(-14px) scale(1.05);
+      transform: translateY(-12px) scale(1.05);
       z-index: 20;
     }
 
     .hand-card-btn:not(:disabled):active {
-      transform: translateY(-8px) scale(0.98);
+      transform: translateY(-6px) scale(0.98);
     }
 
     .hand-card-btn:disabled {
       cursor: not-allowed;
-      filter: brightness(0.86);
+      filter: brightness(0.84);
     }
 
     .hand-card-btn.highlight-match .playing-card {
       box-shadow: 0 0 0 3px #fbbf24, 0 8px 22px rgba(251, 191, 36, 0.45);
     }
 
+    .hand-card-btn.selected .playing-card {
+      transform: translateY(-14px);
+      box-shadow: 0 0 0 3px #38bdf8, 0 10px 24px rgba(56, 189, 248, 0.5);
+    }
+
     /* Animationen */
     @keyframes dealIn {
-      0% {
-        opacity: 0;
-        transform: translateY(-60px) scale(0.45) rotate(-14deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1) rotate(0deg);
-      }
+      0% { opacity: 0; transform: translateY(-55px) scale(0.45) rotate(-12deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
     }
-
-    .anim-deal {
-      animation: dealIn 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.18) both;
-    }
+    .anim-deal { animation: dealIn 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.16) both; }
 
     @keyframes playToCenter {
-      0% {
-        opacity: 0.4;
-        transform: translateY(44px) scale(0.82) rotate(-6deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1) rotate(var(--rot, 0deg));
-      }
+      0% { opacity: 0.4; transform: translateY(38px) scale(0.84) rotate(-5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--rot, 0deg)); }
     }
-
-    .anim-play {
-      animation: playToCenter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+    .anim-play { animation: playToCenter 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     @keyframes captureUp {
       0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(-180px) scale(0.5); opacity: 0; }
+      100% { transform: translateY(-160px) scale(0.5); opacity: 0; }
     }
-
     @keyframes captureDown {
       0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(180px) scale(0.5); opacity: 0; }
+      100% { transform: translateY(160px) scale(0.5); opacity: 0; }
     }
-
-    .anim-capture-opp { animation: captureUp 0.45s cubic-bezier(0.4, 0, 1, 1) forwards; }
-    .anim-capture-me { animation: captureDown 0.45s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .anim-capture-opp { animation: captureUp 0.42s ease-in forwards; }
+    .anim-capture-me { animation: captureDown 0.42s ease-in forwards; }
 
     @keyframes pistiPop {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-8deg); }
@@ -240,15 +209,14 @@
       75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
       100% { opacity: 0; transform: translate(-50%, -62%) scale(1.22); }
     }
-
     .pisti-banner {
       position: fixed;
       top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
-      z-index: 60;
+      z-index: 65;
       pointer-events: none;
-      animation: pistiPop 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pistiPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .table-ring {
@@ -260,30 +228,22 @@
       box-shadow: 0 0 0 2px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.45);
     }
 
-    /* Scrollbare Unterseiten (Regeln/Lobby) */
     .scroll-panel {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Spezielles Querformat-Layout für Smartphones */
+    .trump-rotated {
+      transform: rotate(90deg) translateY(35%);
+    }
+
     @media (orientation: landscape) and (max-height: 550px) {
       :root {
-        --card-w: clamp(46px, 11.5vh, 72px);
-        --card-sm-w: clamp(32px, 8vh, 46px);
+        --card-w: clamp(44px, 11vh, 68px);
+        --card-sm-w: clamp(30px, 7.6vh, 44px);
       }
-      #top-header {
-        padding-top: 0.25rem;
-        padding-bottom: 0.25rem;
-      }
-      #game-board {
-        gap: 0.25rem;
-        padding-top: 0.25rem;
-        padding-bottom: 0.35rem;
-      }
-      .hand-card-btn:not(:disabled):hover {
-        transform: translateY(-8px) scale(1.04);
-      }
+      #top-header { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      .hand-card-btn:not(:disabled):hover { transform: translateY(-7px) scale(1.03); }
     }
   </style>
 </head>
@@ -291,42 +251,26 @@
   <div class="felt-overlay"></div>
 
   <div class="safe-app relative z-10">
-    <!-- ==================== KOMPAKTE TOP-LEISTE ==================== -->
+    <!-- ==================== GLOBALER HEADER ==================== -->
     <header id="top-header" class="w-full px-3 sm:px-5 py-2 flex items-center justify-between gap-2 bg-black/35 backdrop-blur-md border-b border-white/10 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
-        <button onclick="leaveToLobby()" class="flex items-center gap-1.5 text-left group" title="Zur Lobby">
-          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black flex items-center justify-center shadow-lg text-sm">P</span>
+        <button id="header-back-btn" onclick="goHub()" class="hidden px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition shrink-0">
+          ← Übersicht
+        </button>
+        <button onclick="goHub()" class="flex items-center gap-2 text-left min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black flex items-center justify-center shadow-lg text-sm shrink-0">♠</span>
           <div class="min-w-0">
-            <div class="text-sm sm:text-base font-black tracking-tight leading-none text-amber-300">Pişti</div>
-            <div id="header-room-info" class="text-[10px] sm:text-xs text-emerald-200/80 truncate leading-tight">Türkisches Kartenspiel</div>
+            <div id="header-title" class="text-sm sm:text-base font-black tracking-tight leading-none text-amber-300 truncate">Karten-Spiele Hub</div>
+            <div id="header-subtitle" class="text-[10px] sm:text-xs text-emerald-200/80 truncate leading-tight">Pişti &amp; Durak · Offline &amp; PeerJS</div>
           </div>
         </button>
-        <span id="mode-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">KI</span>
       </div>
 
-      <!-- Spielstand-Anzeige (nur im Spiel sichtbar) -->
-      <div id="header-game-stats" class="hidden items-center gap-1.5 sm:gap-3 text-xs">
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/45 border border-white/10">
-          <span class="text-emerald-200/80 hidden sm:inline">Du</span>
-          <span id="stat-my-score" class="font-black text-amber-300 text-sm">0</span>
-          <span class="text-white/30">:</span>
-          <span id="stat-opp-score" class="font-black text-rose-300 text-sm">0</span>
-          <span class="text-emerald-200/80 hidden sm:inline">Gegner</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-xl bg-black/35 border border-white/10 text-emerald-100/90" title="Restkarten im Deck">
-          <span>Deck:</span>
-          <strong id="stat-deck-count" class="text-amber-300">40</strong>
-        </div>
-        <div class="px-2 py-1 rounded-xl bg-black/35 border border-white/10 text-emerald-100/90 text-[11px]" title="Zielpunkte">
-          Ziel <strong id="stat-target" class="text-amber-300">101</strong>
-        </div>
-      </div>
+      <div id="header-status-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-[11px] font-bold text-emerald-200"></div>
 
-      <!-- Aktionen -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openRulesPage()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition flex items-center gap-1" title="Kurzregeln">
-          <span>📖</span>
-          <span class="hidden sm:inline">Regeln</span>
+        <button id="header-rules-btn" onclick="openContextRules()" class="hidden px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
+          📖 <span class="hidden sm:inline">Regeln</span>
         </button>
         <button onclick="openSettings()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition" title="Einstellungen">
           ⚙️
@@ -334,35 +278,103 @@
       </div>
     </header>
 
-    <!-- ==================== LOBBY / STARTBILDSCHIRM ==================== -->
-    <main id="view-lobby" class="flex-1 scroll-panel flex items-center justify-center p-3 sm:p-6">
-      <div class="w-full max-w-md rounded-3xl bg-black/45 backdrop-blur-xl border border-white/15 shadow-2xl p-5 sm:p-7">
-        <div class="text-center mb-5">
-          <div class="inline-flex items-center gap-2 mb-2">
-            <div class="playing-card sm red -rotate-12 shadow-xl">
-              <div class="card-corner"><span>A</span><span>♥</span></div>
-              <div class="card-center-suit">♥</div>
-              <div class="card-corner bottom"><span>A</span><span>♥</span></div>
-            </div>
-            <div class="playing-card sm black rotate-12 shadow-xl -ml-4">
-              <div class="card-corner"><span>J</span><span>♠</span></div>
-              <div class="card-center-suit">♠</div>
-              <div class="card-corner bottom"><span>J</span><span>♠</span></div>
-            </div>
+    <!-- ==================== 1. HAUPTSEITE (GAME HUB) ==================== -->
+    <main id="view-hub" class="flex-1 scroll-panel flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-3xl space-y-5">
+        <div class="text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-widest mb-2">
+            PeerJS Online &amp; KI
           </div>
-          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-amber-300">Pişti</h1>
-          <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">Klassisches türkisches Kartenspiel · Online &amp; KI</p>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+            Karten-Spiele <span class="text-amber-300">Hub</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-100/80 mt-1.5 max-w-md mx-auto">
+            Wähle ein Spiel – spiele sofort offline gegen die KI oder mit 4-stelligem Code online gegen Freunde.
+          </p>
         </div>
 
-        <!-- Name & Punktelimit -->
-        <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Karte 1: Pişti -->
+          <div class="group rounded-3xl bg-black/45 backdrop-blur-xl border border-amber-400/25 hover:border-amber-400/60 shadow-2xl p-5 sm:p-6 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex -space-x-4">
+                  <div class="playing-card sm red -rotate-12">
+                    <div class="card-corner"><span>A</span><span>♥</span></div>
+                    <div class="card-center-suit">♥</div>
+                  </div>
+                  <div class="playing-card sm black rotate-12">
+                    <div class="card-corner"><span>J</span><span>♠</span></div>
+                    <div class="card-center-suit">♠</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] font-bold uppercase">1v1 · 52er-Blatt</span>
+              </div>
+              <h2 class="text-2xl font-black text-amber-300">Pişti</h2>
+              <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+                Türkisches Stich-Kartenspiel. Gleicher Wert oder Bube räumt ab – einzelne Karte bringt fettes Pişti (+10 / +20).
+              </p>
+            </div>
+            <div class="flex gap-2 mt-5">
+              <button onclick="openPistiLobby()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-[0.99]">
+                Pişti spielen
+              </button>
+              <button onclick="openRules('pisti')" class="py-3 px-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition">
+                Regeln
+              </button>
+            </div>
+          </div>
+
+          <!-- Karte 2: Durak -->
+          <div class="group rounded-3xl bg-black/45 backdrop-blur-xl border border-emerald-400/25 hover:border-emerald-400/60 shadow-2xl p-5 sm:p-6 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex -space-x-4">
+                  <div class="playing-card sm black -rotate-12">
+                    <div class="card-corner"><span>6</span><span>♣</span></div>
+                    <div class="card-center-suit">♣</div>
+                  </div>
+                  <div class="playing-card sm red rotate-12">
+                    <div class="card-corner"><span>K</span><span>♦</span></div>
+                    <div class="card-center-suit">♦</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/35 text-amber-200 text-[10px] font-bold uppercase">2–4 Spieler · 36er</span>
+              </div>
+              <h2 class="text-2xl font-black text-emerald-300">Durak</h2>
+              <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+                Russischer Klassiker (Podkidnoy) mit Trumpf &amp; Nachwerfen. Spiele offline oder online zu zweit mit optionalen KI-Spielern!
+              </p>
+            </div>
+            <div class="flex gap-2 mt-5">
+              <button onclick="openDurakLobby()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-sm shadow-lg transition active:scale-[0.99]">
+                Durak spielen
+              </button>
+              <button onclick="openRules('durak')" class="py-3 px-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition">
+                Regeln
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 2. PIŞTI LOBBY ==================== -->
+    <main id="view-pisti-lobby" class="hidden flex-1 scroll-panel flex items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-md rounded-3xl bg-black/45 backdrop-blur-xl border border-amber-400/25 shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-center">
+          <h2 class="text-3xl font-black text-amber-300">Pişti</h2>
+          <p class="text-xs text-emerald-100/80 mt-0.5">1v1 · Offline gegen KI oder Online via PeerJS</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
-            <label for="lobby-name-input" class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-200/80 mb-1">Dein Name</label>
-            <input id="lobby-name-input" type="text" maxlength="16" placeholder="Spieler" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-semibold text-white placeholder-white/35 focus:outline-none focus:border-amber-400" />
+            <label class="block text-[11px] font-bold uppercase text-emerald-200/80 mb-1">Dein Name</label>
+            <input id="pisti-name-input" type="text" maxlength="16" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-amber-400" />
           </div>
           <div>
-            <label for="lobby-target-score" class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-200/80 mb-1">Limit</label>
-            <select id="lobby-target-score" class="w-full px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+            <label class="block text-[11px] font-bold uppercase text-emerald-200/80 mb-1">Limit</label>
+            <select id="pisti-target-select" class="w-full px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold text-amber-300">
               <option value="51">51</option>
               <option value="101" selected>101</option>
               <option value="151">151</option>
@@ -370,214 +382,250 @@
           </div>
         </div>
 
-        <!-- Haupt-Aktionen -->
         <div class="space-y-2.5">
-          <button onclick="startLocalGame()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
-            <span>🤖</span>
-            <span>Gegen KI spielen</span>
+          <button onclick="pistiStartLocal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">
+            🤖 Gegen KI spielen
           </button>
-
-          <button onclick="createOnlineRoom()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
-            <span>🌐</span>
-            <span>Online: Raum erstellen</span>
+          <button onclick="pistiCreateOnline()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-lg">
+            🌐 Online: Raum erstellen
           </button>
-
-          <div class="flex gap-2 pt-1">
-            <input id="join-code-input" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" class="w-28 sm:w-32 px-3 py-2.5 rounded-2xl bg-black/45 border border-white/20 text-center font-black tracking-[0.25em] uppercase text-amber-300 placeholder-white/30 focus:outline-none focus:border-amber-400" />
-            <button onclick="joinOnlineRoom()" class="flex-1 py-2.5 px-4 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition active:scale-[0.99]">
-              Online: Raum beitreten
+          <div class="flex gap-2">
+            <input id="pisti-join-code" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" class="w-28 px-3 py-2.5 rounded-2xl bg-black/45 border border-white/20 text-center font-black tracking-[0.25em] uppercase text-amber-300" />
+            <button onclick="pistiJoinOnline()" class="flex-1 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-sm font-bold">
+              Beitreten
             </button>
           </div>
-
-          <button onclick="openRulesPage()" class="w-full py-2.5 px-4 rounded-2xl bg-black/30 hover:bg-black/45 border border-white/10 text-emerald-100/90 font-semibold text-xs sm:text-sm transition">
-            📖 Kurzregeln ansehen
-          </button>
-
-          <div id="online-status-note" class="text-[11px] text-center text-emerald-200/75 pt-1">
-            PeerJS wird geladen...
+          <div class="flex gap-2 pt-1">
+            <button onclick="openRules('pisti')" class="flex-1 py-2 rounded-xl bg-black/30 border border-white/10 text-xs font-semibold text-emerald-100">📖 Kurzregeln</button>
+            <button onclick="goHub()" class="flex-1 py-2 rounded-xl bg-black/30 border border-white/10 text-xs font-semibold text-emerald-100">← Übersicht</button>
           </div>
         </div>
+        <div id="pisti-online-note" class="text-[11px] text-center text-emerald-200/75"></div>
       </div>
     </main>
 
-    <!-- ==================== WARTE-ANSICHT (ONLINE HOST) ==================== -->
-    <main id="view-waiting" class="hidden flex-1 flex items-center justify-center p-4">
-      <div class="w-full max-w-sm rounded-3xl bg-black/50 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-6 text-center">
-        <div class="text-3xl mb-2">📡</div>
-        <h2 class="text-xl font-black text-amber-300">Warte auf Mitspieler</h2>
-        <p class="text-xs text-emerald-100/80 mt-1">Gib diesen 4-stelligen Code an deinen Gegner weiter:</p>
-
-        <div class="my-5 p-4 rounded-2xl bg-black/45 border border-amber-400/40">
-          <div id="waiting-room-code" class="text-4xl font-black tracking-[0.3em] text-amber-300">----</div>
-          <div id="waiting-status-text" class="text-xs text-emerald-200/80 mt-2">Verbinde mit PeerJS-Server...</div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button onclick="copyRoomCode()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition">
-            Code kopieren
-          </button>
-          <button onclick="leaveToLobby()" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm transition">
-            Abbrechen
-          </button>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== SPIELTISCH ==================== -->
-    <main id="view-game" class="hidden flex-1 flex flex-col justify-between p-2 sm:p-4 overflow-hidden">
-      <div id="game-board" class="flex-1 flex flex-col justify-between gap-2 max-w-4xl w-full mx-auto min-h-0">
-
-        <!-- Gegner-Bereich -->
-        <section class="flex flex-col items-center gap-1.5 shrink-0">
-          <div id="opp-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-xs sm:text-sm transition">
-            <span class="w-2 h-2 rounded-full bg-rose-400" id="opp-turn-dot"></span>
-            <span id="opp-name" class="font-bold text-white">Gegner</span>
+    <!-- ==================== 2b. PIŞTI SPIELTISCH ==================== -->
+    <main id="view-pisti-game" class="hidden flex-1 flex flex-col justify-between p-2 sm:p-4 overflow-hidden">
+      <div class="flex-1 flex flex-col justify-between gap-2 max-w-4xl w-full mx-auto min-h-0">
+        <!-- Gegner -->
+        <section class="flex flex-col items-center gap-1 shrink-0">
+          <div id="pisti-opp-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-xs">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            <span id="pisti-opp-name" class="font-bold">Gegner</span>
             <span class="text-white/30">•</span>
-            <span class="text-emerald-200/80 text-[11px]">Stiche: <strong id="opp-captured-count" class="text-white">0</strong></span>
-            <span id="opp-pisti-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold">0 Pişti</span>
+            <span class="text-amber-300 font-black" id="pisti-opp-score">0</span>
+            <span class="text-white/30">•</span>
+            <span class="text-[11px] text-emerald-200">Stiche: <strong id="pisti-opp-cap">0</strong></span>
+            <span id="pisti-opp-pisti" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold"></span>
           </div>
-          <div id="opp-hand" class="flex items-center justify-center -space-x-3 sm:-space-x-2 min-h-[var(--card-sm-h)]"></div>
+          <div id="pisti-opp-hand" class="flex items-center justify-center -space-x-3 sm:-space-x-2 min-h-[var(--card-sm-h)]"></div>
         </section>
 
-        <!-- Tischmitte (Deck + Ablagestapel + Info) -->
+        <!-- Tischmitte -->
         <section class="flex-1 flex flex-col items-center justify-center gap-2 min-h-0">
-          <div class="table-ring rounded-3xl px-5 sm:px-10 py-3 sm:py-5 bg-black/20 flex items-center justify-center gap-5 sm:gap-10 relative">
-            <!-- Nachziehstapel -->
+          <div class="table-ring rounded-3xl px-5 sm:px-10 py-3 sm:py-5 bg-black/20 flex items-center justify-center gap-5 sm:gap-10">
             <div class="flex flex-col items-center gap-1">
-              <div id="deck-stack" class="relative w-[var(--card-w)] h-[var(--card-h)] flex items-center justify-center">
+              <div id="pisti-deck-stack" class="relative w-[var(--card-w)] h-[var(--card-h)] flex items-center justify-center">
                 <div class="playing-card back"></div>
               </div>
-              <div class="text-[10px] sm:text-xs font-bold text-emerald-200/85">Deck: <span id="table-deck-count" class="text-amber-300">40</span></div>
+              <div class="text-[11px] font-bold text-emerald-200">Deck: <span id="pisti-deck-count" class="text-amber-300">40</span></div>
             </div>
-
-            <!-- Mitte / Ablagestapel -->
             <div class="flex flex-col items-center gap-1">
-              <div id="center-pile" class="relative w-[var(--card-w)] h-[var(--card-h)] flex items-center justify-center"></div>
-              <div class="text-[10px] sm:text-xs font-bold text-emerald-200/85">Stapel: <span id="table-pile-count" class="text-amber-300">4</span></div>
+              <div id="pisti-center-pile" class="relative w-[var(--card-w)] h-[var(--card-h)] flex items-center justify-center"></div>
+              <div class="text-[11px] font-bold text-emerald-200">Stapel: <span id="pisti-pile-count" class="text-amber-300">4</span></div>
             </div>
           </div>
-
-          <div id="status-bar" class="px-3.5 py-1 rounded-full bg-black/45 border border-white/10 text-xs sm:text-sm font-semibold text-amber-200 text-center max-w-full truncate">
-            Spiel startet...
-          </div>
+          <div id="pisti-status" class="px-3.5 py-1 rounded-full bg-black/45 border border-white/10 text-xs sm:text-sm font-semibold text-amber-200 max-w-full truncate"></div>
         </section>
 
-        <!-- Spieler-Bereich -->
+        <!-- Spieler -->
         <section class="flex flex-col items-center gap-1.5 shrink-0 pb-1">
-          <div id="my-hand" class="flex items-center justify-center gap-1.5 sm:gap-3 min-h-[var(--card-h)]"></div>
-          <div id="my-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-xs sm:text-sm transition">
-            <span class="w-2 h-2 rounded-full bg-amber-400" id="my-turn-dot"></span>
-            <span id="my-name" class="font-bold text-white">Du</span>
+          <div id="pisti-my-hand" class="flex items-center justify-center gap-1.5 sm:gap-3 min-h-[var(--card-h)]"></div>
+          <div id="pisti-my-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-xs">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="pisti-my-name" class="font-bold">Du</span>
             <span class="text-white/30">•</span>
-            <span class="text-emerald-200/80 text-[11px]">Stiche: <strong id="my-captured-count" class="text-white">0</strong></span>
-            <span id="my-pisti-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold">0 Pişti</span>
+            <span class="text-amber-300 font-black" id="pisti-my-score">0</span>
+            <span class="text-white/30">•</span>
+            <span class="text-[11px] text-emerald-200">Stiche: <strong id="pisti-my-cap">0</strong></span>
+            <span id="pisti-my-pisti" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold"></span>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- ==================== VOLLBILD-UNTERSEITE: KURZREGELN ==================== -->
+    <!-- ==================== 3. DURAK LOBBY ==================== -->
+    <main id="view-durak-lobby" class="hidden flex-1 scroll-panel flex items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-md rounded-3xl bg-black/45 backdrop-blur-xl border border-emerald-400/25 shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="text-center">
+          <h2 class="text-3xl font-black text-emerald-300">Durak</h2>
+          <p class="text-xs text-emerald-100/80 mt-0.5">Podkidnoy · 36er-Blatt · 2 bis 4 Spieler</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-emerald-200/80 mb-1">Dein Name</label>
+            <input id="durak-name-input" type="text" maxlength="16" class="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-emerald-200/80 mb-1">KI-Gegner (Offline)</label>
+            <select id="durak-offline-bots" class="w-full px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold text-emerald-300">
+              <option value="1">1 KI (zu zweit)</option>
+              <option value="2" selected>2 KI (zu dritt)</option>
+              <option value="3">3 KI (zu viert)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-emerald-200/80 mb-1">Schwierigkeit</label>
+            <select id="durak-difficulty-select" onchange="setGlobalDifficulty(this.value)" class="w-full px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-bold text-amber-300">
+              <option value="easy">Leicht</option>
+              <option value="medium" selected>Mittel</option>
+              <option value="hard">Schwer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="durakStartLocal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-black text-sm shadow-lg">
+            🤖 Offline starten
+          </button>
+          <button onclick="durakCreateOnline()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg">
+            🌐 Online: Raum erstellen
+          </button>
+          <div class="flex gap-2">
+            <input id="durak-join-code" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" class="w-28 px-3 py-2.5 rounded-2xl bg-black/45 border border-white/20 text-center font-black tracking-[0.25em] uppercase text-emerald-300" />
+            <button onclick="durakJoinOnline()" class="flex-1 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-sm font-bold">
+              Beitreten
+            </button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="openRules('durak')" class="flex-1 py-2 rounded-xl bg-black/30 border border-white/10 text-xs font-semibold text-emerald-100">📖 Kurzregeln</button>
+            <button onclick="goHub()" class="flex-1 py-2 rounded-xl bg-black/30 border border-white/10 text-xs font-semibold text-emerald-100">← Übersicht</button>
+          </div>
+        </div>
+        <div id="durak-online-note" class="text-[11px] text-center text-emerald-200/75"></div>
+      </div>
+    </main>
+
+    <!-- ==================== 3a. ONLINE WARTE-LOBBY (PIŞTI & DURAK) ==================== -->
+    <main id="view-waiting" class="hidden flex-1 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-black/50 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-6 text-center space-y-4">
+        <div class="text-3xl">📡</div>
+        <div>
+          <h2 id="waiting-title" class="text-xl font-black text-amber-300">Warte auf Mitspieler</h2>
+          <p class="text-xs text-emerald-100/80 mt-0.5">Gib diesen 4-stelligen Code weiter:</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/45 border border-amber-400/40">
+          <div id="waiting-room-code" class="text-4xl font-black tracking-[0.3em] text-amber-300">----</div>
+          <div id="waiting-status-text" class="text-xs text-emerald-200/80 mt-2">Verbinde mit PeerJS...</div>
+        </div>
+
+        <!-- Nur bei Durak Host sichtbar: zusätzliche KI einstellen -->
+        <div id="waiting-durak-options" class="hidden text-left p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-200">Zusätzliche KI-Spieler:</span>
+            <select id="durak-online-extra-bots" class="px-2 py-1 rounded-lg bg-black/50 border border-white/15 font-bold text-amber-300">
+              <option value="0">0 KI</option>
+              <option value="1">1 KI</option>
+              <option value="2">2 KI</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-200">Schwierigkeit:</span>
+            <select id="durak-online-diff" onchange="setGlobalDifficulty(this.value)" class="px-2 py-1 rounded-lg bg-black/50 border border-white/15 font-bold text-amber-300">
+              <option value="easy">Leicht</option>
+              <option value="medium" selected>Mittel</option>
+              <option value="hard">Schwer</option>
+            </select>
+          </div>
+          <button id="durak-host-start-btn" onclick="durakHostStartOnlineGame()" class="hidden w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm">
+            Spiel starten!
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="copyRoomCode()" class="flex-1 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">Code kopieren</button>
+          <button onclick="goHub()" class="flex-1 py-2.5 rounded-xl bg-white/10 border border-white/15 font-bold text-sm">Abbrechen</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 3b. DURAK SPIELTISCH ==================== -->
+    <main id="view-durak-game" class="hidden flex-1 flex flex-col justify-between p-2 sm:p-3 overflow-hidden">
+      <div class="flex-1 flex flex-col justify-between gap-1.5 max-w-5xl w-full mx-auto min-h-0">
+        <!-- Gegner-Reihe (1–3 Spieler) -->
+        <section id="durak-opponents" class="flex items-center justify-center gap-2 sm:gap-4 flex-wrap shrink-0"></section>
+
+        <!-- Tischmitte: Deck + Trumpf + Kampfpaare -->
+        <section class="flex-1 flex flex-col items-center justify-center gap-2 min-h-0">
+          <div class="w-full flex items-center justify-center gap-3 sm:gap-6 px-2">
+            <!-- Deck & Trumpf -->
+            <div class="flex flex-col items-center gap-1 shrink-0">
+              <div class="relative w-[var(--card-sm-w)] h-[var(--card-sm-h)] flex items-center justify-center">
+                <div id="durak-trump-card" class="absolute inset-0 trump-rotated"></div>
+                <div id="durak-deck-back" class="relative z-10 playing-card sm back"></div>
+              </div>
+              <div class="text-[10px] font-bold text-emerald-200 mt-3">
+                Deck: <span id="durak-deck-count" class="text-amber-300">24</span> · Trumpf: <span id="durak-trump-symbol" class="text-amber-300"></span>
+              </div>
+            </div>
+
+            <!-- Kampfpaare -->
+            <div id="durak-table-pairs" class="table-ring rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 bg-black/25 flex items-center justify-center gap-2 sm:gap-3 flex-wrap min-h-[calc(var(--card-sm-h)+20px)] flex-1 max-w-2xl"></div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            <div id="durak-status" class="px-3.5 py-1 rounded-full bg-black/45 border border-white/10 text-xs sm:text-sm font-semibold text-amber-200"></div>
+            <button id="durak-action-btn" onclick="durakActionButtonClick()" class="hidden px-4 py-1.5 rounded-full font-black text-xs sm:text-sm shadow-lg transition active:scale-95"></button>
+          </div>
+        </section>
+
+        <!-- Eigene Hand -->
+        <section class="flex flex-col items-center gap-1 shrink-0 pb-1">
+          <div id="durak-my-hand" class="flex items-center justify-center gap-1 sm:gap-2 flex-wrap max-w-full min-h-[var(--card-h)]"></div>
+          <div id="durak-my-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 border border-white/15 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="durak-my-name" class="font-bold">Du</span>
+            <span id="durak-my-role" class="text-[10px] uppercase font-black px-1.5 py-0.5 rounded-full bg-white/10"></span>
+            <span class="text-white/30">•</span>
+            <span class="text-[11px] text-emerald-200">KI: <strong id="durak-diff-badge" class="text-amber-300">Mittel</strong></span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== 4. KURZREGELN (PIŞTI & DURAK) ==================== -->
     <main id="view-rules" class="hidden flex-1 scroll-panel p-3 sm:p-6">
-      <div class="max-w-2xl mx-auto rounded-3xl bg-black/50 backdrop-blur-xl border border-white/15 shadow-2xl p-5 sm:p-7 space-y-5">
+      <div class="max-w-2xl mx-auto rounded-3xl bg-black/50 backdrop-blur-xl border border-white/15 shadow-2xl p-5 sm:p-7 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-2xl sm:text-3xl font-black text-amber-300">Pişti Kurzregeln</h2>
-            <p class="text-xs text-emerald-200/80">In 30 Sekunden spielbereit</p>
+            <h2 id="rules-title" class="text-2xl sm:text-3xl font-black text-amber-300">Kurzregeln</h2>
+            <p id="rules-subtitle" class="text-xs text-emerald-200/80"></p>
           </div>
-          <button onclick="closeRulesPage()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition">
-            Zurück
-          </button>
-        </div>
-
-        <!-- 1. Stapel abräumen -->
-        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-          <h3 class="font-black text-sm sm:text-base text-white">1. Wann räumst du den Stapel ab?</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-emerald-100/90">
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/30">
-              <div class="flex -space-x-4 shrink-0">
-                <div class="playing-card sm black"><div class="card-corner"><span>7</span><span>♠</span></div><div class="card-center-suit">♠</div></div>
-                <div class="playing-card sm red rotate-6"><div class="card-corner"><span>7</span><span>♥</span></div><div class="card-center-suit">♥</div></div>
-              </div>
-              <div><strong class="text-amber-300">Gleicher Wert:</strong> z. B. 7 auf 7 nimmt den ganzen Stapel.</div>
-            </div>
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/30">
-              <div class="flex -space-x-4 shrink-0">
-                <div class="playing-card sm red"><div class="card-corner"><span>Q</span><span>♦</span></div><div class="card-center-suit">♦</div></div>
-                <div class="playing-card sm black rotate-6"><div class="card-corner"><span>J</span><span>♣</span></div><div class="card-center-suit">♣</div></div>
-              </div>
-              <div><strong class="text-amber-300">Bube (J):</strong> räumt <em>immer</em> alles in der Mitte ab.</div>
-            </div>
+          <div class="flex gap-1.5">
+            <button onclick="closeRules()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">Zurück</button>
           </div>
         </div>
-
-        <!-- 2. Pişti Bonus -->
-        <div class="p-4 rounded-2xl bg-white/5 border border-amber-400/25 space-y-3">
-          <h3 class="font-black text-sm sm:text-base text-amber-300">2. Pişti-Bonus (nur 1 Karte in der Mitte!)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-emerald-100/90">
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/35">
-              <div class="flex -space-x-4 shrink-0">
-                <div class="playing-card sm black"><div class="card-corner"><span>K</span><span>♣</span></div><div class="card-center-suit">♣</div></div>
-                <div class="playing-card sm red rotate-6"><div class="card-corner"><span>K</span><span>♥</span></div><div class="card-center-suit">♥</div></div>
-              </div>
-              <div><strong class="text-amber-300">Pişti: +10 Punkte</strong><br />Gleicher Wert auf eine einzelne Karte.</div>
-            </div>
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/35">
-              <div class="flex -space-x-4 shrink-0">
-                <div class="playing-card sm black"><div class="card-corner"><span>J</span><span>♠</span></div><div class="card-center-suit">♠</div></div>
-                <div class="playing-card sm red rotate-6"><div class="card-corner"><span>J</span><span>♦</span></div><div class="card-center-suit">♦</div></div>
-              </div>
-              <div><strong class="text-amber-300">Buben-Pişti: +20 Punkte</strong><br />Bube auf einzelnen Buben.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Punktewertung -->
-        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-          <h3 class="font-black text-sm sm:text-base text-white">3. Punkte am Rundenende</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
-            <div class="p-2.5 rounded-xl bg-black/35 border border-white/10">
-              <div class="text-lg font-black text-white">A</div>
-              <div class="text-amber-300 font-bold">+1 Pkt</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-black/35 border border-white/10">
-              <div class="text-lg font-black text-white">J</div>
-              <div class="text-amber-300 font-bold">+1 Pkt</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-black/35 border border-white/10">
-              <div class="text-lg font-black text-white">♣2</div>
-              <div class="text-amber-300 font-bold">+2 Pkt</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-black/35 border border-white/10">
-              <div class="text-lg font-black text-rose-400">♦10</div>
-              <div class="text-amber-300 font-bold">+3 Pkt</div>
-            </div>
-            <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-black/35 border border-amber-400/25">
-              <div class="text-sm font-black text-emerald-300">Mehrheit</div>
-              <div class="text-amber-300 font-bold">+3 Pkt</div>
-            </div>
-          </div>
-          <p class="text-[11px] sm:text-xs text-emerald-200/80">Restkarten am Ende bekommt der Spieler mit dem letzten Stich. Wer zuerst das Limit (51/101/151) erreicht, gewinnt!</p>
-        </div>
+        <div id="rules-body" class="space-y-3 text-xs sm:text-sm text-emerald-100/90"></div>
       </div>
     </main>
 
-    <!-- ==================== MODAL: RUNDENENDE / SIEG ==================== -->
-    <div id="modal-round" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <!-- ==================== MODAL: RUNDENENDE / SPIELENDE ==================== -->
+    <div id="modal-end" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md rounded-3xl bg-slate-950/95 border border-amber-400/40 shadow-2xl p-5 sm:p-6 space-y-4">
         <div class="text-center">
-          <div id="round-modal-emoji" class="text-4xl mb-1">🏆</div>
-          <h2 id="round-modal-title" class="text-2xl font-black text-amber-300">Runde beendet</h2>
-          <p id="round-modal-subtitle" class="text-xs text-emerald-200/80 mt-0.5"></p>
+          <div id="modal-end-emoji" class="text-4xl mb-1">🏆</div>
+          <h2 id="modal-end-title" class="text-2xl font-black text-amber-300">Spiel beendet</h2>
+          <p id="modal-end-sub" class="text-xs text-emerald-200/80 mt-0.5"></p>
         </div>
-
-        <div id="round-breakdown" class="space-y-2 text-xs sm:text-sm"></div>
-
-        <div class="flex gap-2.5 pt-2">
-          <button id="round-next-btn" onclick="startNextRound()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm hover:from-amber-300 hover:to-amber-400 transition">
-            Nächste Runde
+        <div id="modal-end-body" class="space-y-2 text-xs sm:text-sm"></div>
+        <div class="flex gap-2.5 pt-1">
+          <button id="modal-end-next-btn" onclick="handleModalNext()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-sm">
+            Nochmal spielen
           </button>
-          <button onclick="leaveToLobby()" class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm transition">
-            Lobby
+          <button onclick="goHub()" class="py-3 px-4 rounded-2xl bg-white/10 border border-white/15 font-bold text-sm">
+            Übersicht
           </button>
         </div>
       </div>
@@ -590,202 +638,122 @@
           <h2 class="text-lg font-black text-amber-300">Einstellungen</h2>
           <button onclick="closeSettings()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
         </div>
-
         <div class="space-y-1.5">
-          <label class="text-xs font-semibold text-emerald-200/80">Dein Name</label>
+          <label class="text-xs font-semibold text-emerald-200/80">Dein Spielername</label>
           <div class="flex gap-2">
             <input id="settings-name-input" type="text" maxlength="16" class="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-sm font-semibold text-white" />
-            <button onclick="savePlayerName()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">OK</button>
+            <button onclick="saveGlobalName()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">OK</button>
           </div>
         </div>
-
         <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
           <span class="text-sm font-semibold">Sound-Effekte</span>
           <button id="sound-toggle-btn" onclick="toggleSound()" class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">AN</button>
         </div>
-
         <div class="space-y-1.5">
-          <label class="text-xs font-semibold text-emerald-200/80">Punktelimit</label>
+          <label class="text-xs font-semibold text-emerald-200/80">Standard KI-Schwierigkeit (Durak)</label>
           <div class="grid grid-cols-3 gap-2">
-            <button onclick="setTargetScore(51)" data-target-btn="51" class="py-2 rounded-xl border text-xs font-black transition">51</button>
-            <button onclick="setTargetScore(101)" data-target-btn="101" class="py-2 rounded-xl border text-xs font-black transition">101</button>
-            <button onclick="setTargetScore(151)" data-target-btn="151" class="py-2 rounded-xl border text-xs font-black transition">151</button>
+            <button onclick="setGlobalDifficulty('easy')" data-diff-btn="easy" class="py-2 rounded-xl border text-xs font-black">Leicht</button>
+            <button onclick="setGlobalDifficulty('medium')" data-diff-btn="medium" class="py-2 rounded-xl border text-xs font-black">Mittel</button>
+            <button onclick="setGlobalDifficulty('hard')" data-diff-btn="hard" class="py-2 rounded-xl border text-xs font-black">Schwer</button>
           </div>
         </div>
-
-        <div class="flex flex-col gap-2 pt-1">
-          <button onclick="closeSettings(); openRulesPage();" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">📖 Kurzregeln öffnen</button>
-          <button onclick="closeSettings(); leaveToLobby();" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 text-xs font-bold">Raum / Spiel verlassen</button>
-        </div>
+        <button onclick="closeSettings(); goHub();" class="w-full py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold">
+          Zurück zur Übersicht
+        </button>
       </div>
     </div>
 
-    <!-- Toast-Benachrichtigung -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-950/95 border border-amber-400/40 text-amber-200 text-xs font-bold shadow-2xl whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== SPIELLOGIK & PEERJS ==================== -->
   <script>
-    // -------------------- KONSTANTEN & STATE --------------------
+    // ==================== GLOBALE KONSTANTEN & HILFSFUNKTIONEN ====================
     const SUITS = ['S', 'H', 'D', 'C'];
-    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     const SUIT_SYMBOL = { S: '♠', H: '♥', D: '♦', C: '♣' };
     const SUIT_COLOR = { S: 'black', C: 'black', H: 'red', D: 'red' };
-    const PEER_PREFIX = 'pisti-game-';
+    const PISTI_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const DURAK_RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const DURAK_RANK_VAL = { '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+    const DIFF_LABEL = { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' };
 
     let soundEnabled = true;
     let audioCtx = null;
-    let mode = 'lobby'; // 'lobby' | 'local' | 'online'
-    let currentView = 'lobby';
-    let previousView = 'lobby';
-    let myRole = 0; // 0 = Host / Ich, 1 = Gast / KI
     let playerName = 'Spieler';
-    let targetScore = 101;
-    let roomCode = null;
-    let botTimer = null;
+    let globalDifficulty = 'medium';
+    let activeGame = null; // 'pisti' | 'durak' | null
+    let currentView = 'hub';
+    let prevView = 'hub';
+    let rulesGame = 'pisti';
     let toastTimer = null;
 
-    // PeerJS Instanzen
+    // PeerJS gemeinsam
     let peer = null;
     let conn = null;
+    let currentRoomCode = null;
 
-    // Animations-Tracking
-    let lastDealSeq = -1;
-    let lastCaptureId = null;
-    let lastEventId = null;
-    let lastTableCount = 0;
-
-    let gameState = null;
-
-    // -------------------- WEB AUDIO API SOUNDS --------------------
+    // Web Audio API
     function ensureAudio() {
       if (!soundEnabled) return null;
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
-    function playTone(freq, duration, type = 'triangle', volume = 0.08, delay = 0) {
+    function playTone(freq, dur, type = 'triangle', vol = 0.08, delay = 0) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const g = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(now + dur + 0.02);
     }
 
-    function soundCardPlay() { playTone(320, 0.08, 'triangle', 0.07); }
-    function soundCapture() {
-      playTone(440, 0.09, 'sine', 0.08, 0);
-      playTone(620, 0.14, 'sine', 0.09, 0.07);
-    }
-    function soundPisti(isJack) {
-      const base = isJack ? 523.25 : 440;
-      playTone(base, 0.14, 'triangle', 0.11, 0);
-      playTone(base * 1.25, 0.14, 'triangle', 0.11, 0.1);
-      playTone(base * 1.5, 0.28, 'triangle', 0.12, 0.2);
-    }
-    function soundWin() {
-      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.1, i * 0.1));
-    }
+    const sfxCard = () => playTone(320, 0.07, 'triangle', 0.06);
+    const sfxCapture = () => { playTone(440, 0.08, 'sine', 0.08, 0); playTone(620, 0.12, 'sine', 0.08, 0.06); };
+    const sfxPisti = (j) => { const b = j ? 523 : 440; playTone(b, 0.14, 'triangle', 0.1, 0); playTone(b * 1.25, 0.14, 'triangle', 0.1, 0.09); playTone(b * 1.5, 0.25, 'triangle', 0.11, 0.18); };
+    const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, 'triangle', 0.09, i * 0.09));
+    const sfxError = () => playTone(180, 0.14, 'sawtooth', 0.05);
 
-    // -------------------- HILFSFUNKTIONEN --------------------
-    function showToast(msg, duration = 2600) {
+    function showToast(msg, ms = 2500) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
     }
 
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
+    function genCode() {
+      const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = '';
+      for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)];
+      return s;
     }
 
-    function createDeck() {
-      const deck = [];
-      for (const suit of SUITS) {
-        for (const rank of RANKS) {
-          deck.push({ suit, rank, id: `${rank}${suit}` });
-        }
-      }
-      // Fisher-Yates Shuffle
-      for (let i = deck.length - 1; i > 0; i--) {
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+        [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-      return deck;
+      return arr;
     }
 
-    function buildInitialRoundState(scores, roundNumber, starterIndex, names, target) {
-      const deck = createDeck();
-      const table = deck.splice(0, 4);
-      const hands = [deck.splice(0, 4), deck.splice(0, 4)];
-      return {
-        status: 'playing', // 'waiting' | 'playing' | 'round_over' | 'game_over'
-        roundNumber,
-        targetScore: target,
-        starterIndex,
-        turn: starterIndex,
-        names: [...names],
-        scores: [...scores],
-        deck,
-        table,
-        hands,
-        captured: [[], []],
-        pistis: [0, 0],
-        jackPistis: [0, 0],
-        lastCapturer: null,
-        dealSeq: 1,
-        captureId: null,
-        captureBy: null,
-        event: null,
-        lastAction: `Runde ${roundNumber} – ${names[starterIndex]} beginnt!`,
-        roundBreakdown: null,
-        updatedAt: Date.now()
-      };
-    }
-
-    function calculateBreakdown(capturedCards, pistiCount, jackPistiCount, hasMajority) {
-      let aces = 0, jacks = 0, club2 = 0, diamond10 = 0;
-      for (const c of capturedCards) {
-        if (c.rank === 'A') aces += 1;
-        if (c.rank === 'J') jacks += 1;
-        if (c.rank === '2' && c.suit === 'C') club2 += 2;
-        if (c.rank === '10' && c.suit === 'D') diamond10 += 3;
-      }
-      const majority = hasMajority ? 3 : 0;
-      const pistiPts = pistiCount * 10;
-      const jackPistiPts = jackPistiCount * 20;
-      const total = aces + jacks + club2 + diamond10 + majority + pistiPts + jackPistiPts;
-      return { count: capturedCards.length, aces, jacks, club2, diamond10, majority, pistiPts, jackPistiPts, total };
-    }
-
-    // -------------------- KARTEN-HTML --------------------
-    function cardHTML(card, extraClass = '', styleStr = '') {
-      if (!card) return `<div class="playing-card back ${extraClass}" style="${styleStr}"></div>`;
+    function cardHTML(card, cls = '', style = '') {
+      if (!card) return `<div class="playing-card back ${cls}" style="${style}"></div>`;
       const color = SUIT_COLOR[card.suit];
       const sym = SUIT_SYMBOL[card.suit];
       return `
-        <div class="playing-card ${color} ${extraClass}" style="${styleStr}">
+        <div class="playing-card ${color} ${cls}" style="${style}">
           <div class="card-corner"><span>${card.rank}</span><span>${sym}</span></div>
           <div class="card-center-suit">${sym}</div>
           <div class="card-corner bottom"><span>${card.rank}</span><span>${sym}</span></div>
@@ -793,155 +761,12 @@
       `;
     }
 
-    function triggerPistiBanner(text, subText) {
-      const div = document.createElement('div');
-      div.className = 'pisti-banner px-6 py-3 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 shadow-2xl border-4 border-white text-center';
-      div.innerHTML = `
-        <div class="text-3xl sm:text-5xl font-black tracking-tight">${text}</div>
-        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest mt-0.5">${subText}</div>
-      `;
-      document.body.appendChild(div);
-      setTimeout(() => div.remove(), 1700);
-    }
-
-    // -------------------- SPIELLOGIK (AUTORITATIV) --------------------
-    function applyMove(playerIdx, cardIndex) {
-      if (!gameState || gameState.status !== 'playing') return false;
-      if (gameState.turn !== playerIdx) return false;
-      const hand = gameState.hands[playerIdx];
-      if (!hand || cardIndex < 0 || cardIndex >= hand.length) return false;
-
-      const played = hand.splice(cardIndex, 1)[0];
-      const prevLen = gameState.table.length;
-      const topCard = prevLen > 0 ? gameState.table[prevLen - 1] : null;
-      gameState.table.push(played);
-
-      const isMatch = topCard && topCard.rank === played.rank;
-      const isJack = played.rank === 'J' && prevLen > 0;
-
-      if (isMatch || isJack) {
-        const captured = gameState.table.splice(0, gameState.table.length);
-        gameState.captured[playerIdx].push(...captured);
-        gameState.lastCapturer = playerIdx;
-        gameState.captureId = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-        gameState.captureBy = playerIdx;
-
-        if (prevLen === 1) {
-          if (played.rank === 'J' && topCard.rank === 'J') {
-            gameState.jackPistis[playerIdx] += 1;
-            gameState.event = { id: gameState.captureId, type: 'jack_pisti', by: playerIdx, text: 'BUBEN-PIŞTI!', sub: '+20 PUNKTE' };
-            gameState.lastAction = `${gameState.names[playerIdx]} macht ein Buben-Pişti (+20)!`;
-          } else {
-            gameState.pistis[playerIdx] += 1;
-            gameState.event = { id: gameState.captureId, type: 'pisti', by: playerIdx, text: 'PIŞTI!', sub: '+10 PUNKTE' };
-            gameState.lastAction = `${gameState.names[playerIdx]} macht ein Pişti (+10)!`;
-          }
-        } else {
-          gameState.event = null;
-          gameState.lastAction = `${gameState.names[playerIdx]} räumt ${captured.length} Karten ab!`;
-        }
-      } else {
-        gameState.event = null;
-        gameState.lastAction = `${gameState.names[playerIdx]} legt ${SUIT_SYMBOL[played.suit]}${played.rank}.`;
-      }
-
-      // Zug wechseln
-      gameState.turn = playerIdx === 0 ? 1 : 0;
-
-      // Sind beide Hände leer? -> Neu austeilen oder Rundenende
-      if (gameState.hands[0].length === 0 && gameState.hands[1].length === 0) {
-        if (gameState.deck.length >= 8) {
-          gameState.hands[0] = gameState.deck.splice(0, 4);
-          gameState.hands[1] = gameState.deck.splice(0, 4);
-          gameState.dealSeq += 1;
-          gameState.lastAction = 'Neue Karten wurden ausgeteilt!';
-        } else {
-          finishRound();
-        }
-      }
-
-      gameState.updatedAt = Date.now();
-      return true;
-    }
-
-    function finishRound() {
-      // Restkarten gehen an letzten Stich-Gewinner
-      if (gameState.table.length > 0 && gameState.lastCapturer !== null) {
-        gameState.captured[gameState.lastCapturer].push(...gameState.table.splice(0, gameState.table.length));
-      }
-
-      const c0 = gameState.captured[0].length;
-      const c1 = gameState.captured[1].length;
-      const b0 = calculateBreakdown(gameState.captured[0], gameState.pistis[0], gameState.jackPistis[0], c0 > c1);
-      const b1 = calculateBreakdown(gameState.captured[1], gameState.pistis[1], gameState.jackPistis[1], c1 > c0);
-
-      gameState.scores[0] += b0.total;
-      gameState.scores[1] += b1.total;
-      gameState.roundBreakdown = [b0, b1];
-
-      const reached = gameState.scores[0] >= gameState.targetScore || gameState.scores[1] >= gameState.targetScore;
-      if (reached && gameState.scores[0] !== gameState.scores[1]) {
-        gameState.status = 'game_over';
-        const winner = gameState.scores[0] > gameState.scores[1] ? 0 : 1;
-        gameState.lastAction = `${gameState.names[winner]} gewinnt das Spiel!`;
-      } else {
-        gameState.status = 'round_over';
-        gameState.lastAction = `Runde ${gameState.roundNumber} beendet!`;
-      }
-    }
-
-    function maybeScheduleBot() {
-      clearTimeout(botTimer);
-      if (mode !== 'local' || !gameState || gameState.status !== 'playing' || gameState.turn !== 1) return;
-
-      botTimer = setTimeout(() => {
-        if (!gameState || gameState.status !== 'playing' || gameState.turn !== 1) return;
-        const hand = gameState.hands[1];
-        if (!hand.length) return;
-
-        const top = gameState.table.length > 0 ? gameState.table[gameState.table.length - 1] : null;
-        let pickIdx = -1;
-
-        // 1. Gleiche Karte für Stich oder Pişti
-        if (top) {
-          pickIdx = hand.findIndex(c => c.rank === top.rank);
-        }
-        // 2. Bube bei mindestens 2 Karten (oder 1 wertvoller Karte)
-        if (pickIdx === -1 && gameState.table.length >= 2) {
-          pickIdx = hand.findIndex(c => c.rank === 'J');
-        }
-        // 3. Sonst möglichst harmlose Karte (nicht J, nicht A, nicht ♦10, nicht ♣2)
-        if (pickIdx === -1) {
-          pickIdx = hand.findIndex(c => c.rank !== 'J' && c.rank !== 'A' && !(c.rank === '10' && c.suit === 'D') && !(c.rank === '2' && c.suit === 'C'));
-        }
-        if (pickIdx === -1) pickIdx = 0;
-
-        if (applyMove(1, pickIdx)) {
-          persistState();
-        }
-      }, 650 + Math.floor(Math.random() * 450));
-    }
-
-    function persistState() {
-      if (mode === 'online') {
-        if (myRole === 0) {
-          renderGame();
-          broadcastState();
-        }
-      } else {
-        renderGame();
-        maybeScheduleBot();
-      }
-    }
-
-    // -------------------- PEERJS MULTIPLAYER --------------------
-    function setOnlineStatusNote(text, isError = false) {
-      const note = document.getElementById('online-status-note');
-      if (!note) return;
-      note.textContent = text;
-      note.className = isError
-        ? 'text-[11px] text-center text-rose-300 font-semibold pt-1'
-        : 'text-[11px] text-center text-emerald-200/80 pt-1';
+    function triggerBanner(text, sub) {
+      const d = document.createElement('div');
+      d.className = 'pisti-banner px-6 py-3 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 shadow-2xl border-4 border-white text-center';
+      d.innerHTML = `<div class="text-3xl sm:text-5xl font-black">${text}</div><div class="text-xs font-extrabold uppercase tracking-widest mt-0.5">${sub}</div>`;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 1650);
     }
 
     function cleanupPeer() {
@@ -949,475 +774,116 @@
         if (conn) { conn.close(); conn = null; }
         if (peer) { peer.destroy(); peer = null; }
       } catch (e) {}
+      currentRoomCode = null;
     }
 
-    function sendToPeer(payload) {
+    function sendPeer(payload) {
       if (conn && conn.open) {
-        try { conn.send(payload); } catch (e) { showToast('Senden fehlgeschlagen.'); }
+        try { conn.send(payload); } catch (e) {}
       }
     }
 
-    function sanitizeStateForGuest(state) {
-      return {
-        ...state,
-        hands: [
-          state.hands[0].map(() => null), // Host-Karten für Gast verdecken
-          state.hands[1]
-        ]
-      };
+    // ==================== NAVIGATION ====================
+    const ALL_VIEWS = ['hub', 'pisti-lobby', 'pisti-game', 'durak-lobby', 'durak-game', 'waiting', 'rules'];
+    function showView(v) {
+      currentView = v;
+      ALL_VIEWS.forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
+      });
+      const isHub = v === 'hub';
+      document.getElementById('header-back-btn').classList.toggle('hidden', isHub);
+      document.getElementById('header-rules-btn').classList.toggle('hidden', isHub || v === 'rules');
     }
 
-    function broadcastState() {
-      if (mode === 'online' && myRole === 0 && conn && conn.open && gameState) {
-        sendToPeer({ type: 'state', state: sanitizeStateForGuest(gameState) });
-      }
-    }
+    window.goHub = () => {
+      clearTimeout(pistiBotTimer);
+      clearTimeout(durakBotTimer);
+      cleanupPeer();
+      activeGame = null;
+      document.getElementById('modal-end').classList.add('hidden');
+      document.getElementById('header-title').textContent = 'Karten-Spiele Hub';
+      document.getElementById('header-subtitle').textContent = 'Pişti & Durak · Offline & PeerJS';
+      document.getElementById('header-status-pill').classList.add('hidden');
+      showView('hub');
+    };
 
-    function setupConnectionHandlers(activeConn, isHost) {
-      conn = activeConn;
+    window.openPistiLobby = () => {
+      activeGame = 'pisti';
+      document.getElementById('pisti-name-input').value = playerName;
+      document.getElementById('header-title').textContent = 'Pişti';
+      document.getElementById('header-subtitle').textContent = '1v1 · 52er-Blatt';
+      document.getElementById('pisti-online-note').textContent = typeof Peer !== 'undefined' ? 'PeerJS bereit ✓' : 'PeerJS nicht geladen (nur Offline)';
+      showView('pisti-lobby');
+    };
 
-      conn.on('open', () => {
-        if (isHost) {
-          setOnlineStatusNote('Gegner verbunden ✓');
-          showToast('Mitspieler ist beigetreten!');
-        } else {
-          setOnlineStatusNote('Verbunden mit Host ✓');
-          sendToPeer({ type: 'join', name: playerName });
-          showToast(`Mit Raum ${roomCode} verbunden!`);
-        }
-      });
+    window.openDurakLobby = () => {
+      activeGame = 'durak';
+      document.getElementById('durak-name-input').value = playerName;
+      document.getElementById('durak-difficulty-select').value = globalDifficulty;
+      document.getElementById('header-title').textContent = 'Durak';
+      document.getElementById('header-subtitle').textContent = 'Podkidnoy · 2–4 Spieler';
+      document.getElementById('durak-online-note').textContent = typeof Peer !== 'undefined' ? 'PeerJS bereit ✓' : 'PeerJS nicht geladen (nur Offline)';
+      showView('durak-lobby');
+    };
 
-      conn.on('data', (msg) => {
-        if (!msg || typeof msg !== 'object') return;
-        if (isHost) {
-          if (msg.type === 'join') {
-            gameState.names[1] = String(msg.name || 'Gast').slice(0, 16);
-            gameState.status = 'playing';
-            gameState.lastAction = `${gameState.names[1]} ist beigetreten!`;
-            showView('game');
-            renderGame();
-            broadcastState();
-          } else if (msg.type === 'playCard' && typeof msg.cardIndex === 'number') {
-            if (applyMove(1, msg.cardIndex)) {
-              renderGame();
-              broadcastState();
-            }
-          } else if (msg.type === 'rename' && msg.name) {
-            gameState.names[1] = String(msg.name).slice(0, 16);
-            renderGame();
-            broadcastState();
-          } else if (msg.type === 'nextRound') {
-            window.startNextRound();
-          }
-        } else {
-          if (msg.type === 'state' && msg.state) {
-            gameState = msg.state;
-            targetScore = gameState.targetScore || targetScore;
-            if (currentView !== 'rules') {
-              showView(gameState.status === 'waiting' ? 'waiting' : 'game');
-            }
-            renderGame();
-          }
-        }
-      });
+    window.openContextRules = () => openRules(activeGame || 'pisti');
 
-      conn.on('close', () => {
-        if (mode === 'online') {
-          showToast('Verbindung zum Mitspieler getrennt.');
-          setOnlineStatusNote('Verbindung getrennt.', true);
-          if (isHost && gameState) {
-            gameState.status = 'waiting';
-            gameState.names[1] = 'Wartet...';
-            document.getElementById('waiting-status-text').textContent = 'Gegner hat verlassen. Warte erneut...';
-            showView('waiting');
-          }
-        }
-      });
+    window.openRules = (game) => {
+      rulesGame = game;
+      if (currentView !== 'rules') prevView = currentView;
+      const t = document.getElementById('rules-title');
+      const s = document.getElementById('rules-subtitle');
+      const b = document.getElementById('rules-body');
 
-      conn.on('error', () => {
-        showToast('Verbindungsfehler.');
-        setOnlineStatusNote('Verbindungsfehler aufgetreten.', true);
-      });
-    }
-
-    // -------------------- RENDERING --------------------
-    function renderGame() {
-      if (!gameState) return;
-      const oppRole = myRole === 0 ? 1 : 0;
-
-      // Top-Leiste
-      document.getElementById('mode-badge').classList.remove('hidden');
-      document.getElementById('mode-badge').textContent = mode === 'online' ? `ONLINE ${roomCode || ''}` : 'KI';
-      document.getElementById('header-room-info').textContent = `Runde ${gameState.roundNumber}`;
-
-      const headerStats = document.getElementById('header-game-stats');
-      headerStats.classList.remove('hidden');
-      headerStats.classList.add('flex');
-      document.getElementById('stat-my-score').textContent = gameState.scores[myRole];
-      document.getElementById('stat-opp-score').textContent = gameState.scores[oppRole];
-      document.getElementById('stat-deck-count').textContent = gameState.deck.length;
-      document.getElementById('stat-target').textContent = gameState.targetScore;
-
-      // Badges
-      document.getElementById('my-name').textContent = gameState.names[myRole];
-      document.getElementById('opp-name').textContent = gameState.names[oppRole];
-      document.getElementById('my-captured-count').textContent = gameState.captured[myRole].length;
-      document.getElementById('opp-captured-count').textContent = gameState.captured[oppRole].length;
-
-      const myPistis = (gameState.pistis[myRole] || 0) + (gameState.jackPistis[myRole] || 0);
-      const oppPistis = (gameState.pistis[oppRole] || 0) + (gameState.jackPistis[oppRole] || 0);
-      const myPistiEl = document.getElementById('my-pisti-badge');
-      const oppPistiEl = document.getElementById('opp-pisti-badge');
-      myPistiEl.classList.toggle('hidden', myPistis === 0);
-      myPistiEl.textContent = `${myPistis} Pişti`;
-      oppPistiEl.classList.toggle('hidden', oppPistis === 0);
-      oppPistiEl.textContent = `${oppPistis} Pişti`;
-
-      const isMyTurn = gameState.status === 'playing' && gameState.turn === myRole;
-      document.getElementById('my-badge').classList.toggle('turn-glow', isMyTurn);
-      document.getElementById('opp-badge').classList.toggle('turn-glow', gameState.status === 'playing' && !isMyTurn);
-
-      // Deck & Stapel-Zähler
-      document.getElementById('table-deck-count').textContent = gameState.deck.length;
-      document.getElementById('table-pile-count').textContent = gameState.table.length;
-      document.getElementById('deck-stack').style.opacity = gameState.deck.length > 0 ? '1' : '0.18';
-      document.getElementById('status-bar').textContent = isMyTurn
-        ? 'Du bist am Zug!'
-        : (gameState.lastAction || 'Warte auf Gegner...');
-
-      // Neue Handkarten-Animation erkennen
-      const isNewDeal = gameState.dealSeq !== lastDealSeq;
-      if (isNewDeal) lastDealSeq = gameState.dealSeq;
-
-      // Gegner-Hand (verdeckt)
-      const oppHandEl = document.getElementById('opp-hand');
-      const oppCount = gameState.hands[oppRole].length;
-      let oppHtml = '';
-      for (let i = 0; i < oppCount; i++) {
-        const delay = isNewDeal ? `animation-delay:${i * 75}ms;` : '';
-        const anim = isNewDeal ? 'anim-deal' : '';
-        oppHtml += cardHTML(null, `sm ${anim}`, delay);
-      }
-      oppHandEl.innerHTML = oppHtml;
-
-      // Tischmitte
-      const pileEl = document.getElementById('center-pile');
-      if (gameState.table.length === 0) {
-        pileEl.innerHTML = `<div class="w-full h-full rounded-xl border-2 border-dashed border-white/20 flex items-center justify-center text-[10px] text-white/35 font-semibold">Leer</div>`;
-      } else {
-        const startIdx = Math.max(0, gameState.table.length - 3);
-        let pileHtml = '';
-        for (let i = startIdx; i < gameState.table.length; i++) {
-          const isTop = i === gameState.table.length - 1;
-          const rot = ((i % 3) - 1) * 6;
-          const anim = (isTop && gameState.table.length !== lastTableCount) ? 'anim-play' : '';
-          pileHtml += `<div class="absolute inset-0 ${anim}" style="--rot:${rot}deg; transform:rotate(${rot}deg);">${cardHTML(gameState.table[i])}</div>`;
-        }
-        pileEl.innerHTML = pileHtml;
-      }
-
-      // Stich-/Capture-Effekt & Sound
-      if (gameState.captureId && gameState.captureId !== lastCaptureId) {
-        lastCaptureId = gameState.captureId;
-        if (gameState.event && gameState.event.id !== lastEventId) {
-          lastEventId = gameState.event.id;
-          soundPisti(gameState.event.type === 'jack_pisti');
-          triggerPistiBanner(gameState.event.text, gameState.event.sub);
-        } else {
-          soundCapture();
-        }
-        const ghost = document.createElement('div');
-        ghost.className = `absolute inset-0 pointer-events-none ${gameState.captureBy === myRole ? 'anim-capture-me' : 'anim-capture-opp'}`;
-        ghost.innerHTML = cardHTML(null);
-        pileEl.appendChild(ghost);
-        setTimeout(() => ghost.remove(), 460);
-      } else if (gameState.table.length > lastTableCount) {
-        soundCardPlay();
-      }
-      lastTableCount = gameState.table.length;
-
-      // Eigene Hand
-      const myHandEl = document.getElementById('my-hand');
-      const myHand = gameState.hands[myRole];
-      const topCard = gameState.table.length > 0 ? gameState.table[gameState.table.length - 1] : null;
-      let myHtml = '';
-      myHand.forEach((card, idx) => {
-        const canMatch = isMyTurn && ((topCard && topCard.rank === card.rank) || (card.rank === 'J' && gameState.table.length > 0));
-        const anim = isNewDeal ? 'anim-deal' : '';
-        const delay = isNewDeal ? `animation-delay:${idx * 80}ms;` : '';
-        myHtml += `
-          <button
-            onclick="onPlayerCardClick(${idx})"
-            class="hand-card-btn ${canMatch ? 'highlight-match' : ''} ${anim}"
-            style="${delay}"
-            ${isMyTurn ? '' : 'disabled'}
-          >
-            ${cardHTML(card)}
-          </button>
+      if (game === 'pisti') {
+        t.textContent = 'Pişti Kurzregeln';
+        s.textContent = '52er-Blatt · Ziel: 51 / 101 / 151 Punkte';
+        b.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>1. Ablauf:</strong> 4 Karten in die Mitte (nur oberste offen), 4 pro Spieler. Abwechselnd 1 Karte legen.</div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>2. Abräumen:</strong> <span class="text-amber-300 font-bold">Gleicher Wert</span> wie oberste Karte oder ein <span class="text-amber-300 font-bold">Bube (J)</span> nimmt den ganzen Stapel.</div>
+          <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30"><strong>3. Pişti-Bonus:</strong> Liegt nur <strong>1 Karte</strong> in der Mitte und du räumst sie mit gleichem Wert ab: <span class="text-amber-300 font-bold">+10</span> (Bube auf Bube: <span class="text-amber-300 font-bold">+20</span>).</div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>4. Punkte:</strong> A=1, J=1, ♣2=2, ♦10=3, meiste Karten=+3. Restkarten am Ende gehen an den letzten Stich.</div>
         `;
-      });
-      myHandEl.innerHTML = myHtml;
-
-      // Rundenende / Spielende Modal
-      const modal = document.getElementById('modal-round');
-      if (gameState.status === 'round_over' || gameState.status === 'game_over') {
-        modal.classList.remove('hidden');
-        const bMe = gameState.roundBreakdown[myRole];
-        const bOpp = gameState.roundBreakdown[oppRole];
-        const isGameOver = gameState.status === 'game_over';
-        const iWon = gameState.scores[myRole] > gameState.scores[oppRole];
-
-        if (isGameOver && iWon) soundWin();
-
-        document.getElementById('round-modal-emoji').textContent = isGameOver ? (iWon ? '🏆' : '😔') : '📊';
-        document.getElementById('round-modal-title').textContent = isGameOver
-          ? (iWon ? 'Du hast gewonnen!' : `${gameState.names[oppRole]} gewinnt`)
-          : `Runde ${gameState.roundNumber} beendet`;
-        document.getElementById('round-modal-subtitle').textContent = `Gesamtstand: ${gameState.scores[myRole]} : ${gameState.scores[oppRole]} (Ziel ${gameState.targetScore})`;
-
-        document.getElementById('round-breakdown').innerHTML = `
-          <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-white/5 font-bold text-emerald-200/80 text-[11px]">
-            <span>Kategorie</span>
-            <span class="text-center text-amber-300">${gameState.names[myRole]}</span>
-            <span class="text-center text-rose-300">${gameState.names[oppRole]}</span>
-          </div>
-          ${breakdownRow('Karten / Mehrheit (+3)', `${bMe.count} (${bMe.majority})`, `${bOpp.count} (${bOpp.majority})`)}
-          ${breakdownRow('Asse & Buben (A/J)', bMe.aces + bMe.jacks, bOpp.aces + bOpp.jacks)}
-          ${breakdownRow('♣2 (+2) & ♦10 (+3)', bMe.club2 + bMe.diamond10, bOpp.club2 + bOpp.diamond10)}
-          ${breakdownRow('Pişti-Bonus', bMe.pistiPts + bMe.jackPistiPts, bOpp.pistiPts + bOpp.jackPistiPts)}
-          <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 font-black">
-            <span>Runde gesamt</span>
-            <span class="text-center text-amber-300">+${bMe.total}</span>
-            <span class="text-center text-rose-300">+${bOpp.total}</span>
-          </div>
+      } else {
+        t.textContent = 'Durak Kurzregeln';
+        s.textContent = 'Podkidnoy · 36er-Blatt (6 bis Ass)';
+        b.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>1. Ziel:</strong> Alle Karten loswerden. Wer am Ende als Letzter Karten hat, ist der <span class="text-rose-300 font-bold">Durak</span> (Verlierer).</div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>2. Angreifen &amp; Verteidigen:</strong> Jede Karte mit höherem Wert derselben Farbe ODER einem <span class="text-amber-300 font-bold">Trumpf</span> schlagen (Trumpf nur mit höherem Trumpf).</div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>3. Nachwerfen (Podkidnoy):</strong> Alle Angreifer dürfen Karten mit <span class="text-amber-300 font-bold">gleichem Wert</span> wie bereits liegende Karten nachwerfen (max. 6 Angriffe / Handkarten des Verteidigers).</div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10"><strong>4. Bito &amp; Nehmen:</strong> <strong>Nehmen</strong> = Verteidiger nimmt alle Karten und setzt aus. <strong>Fertig / Bito</strong> = Karten weg, alle ziehen auf 6 nach (Verteidiger zuletzt).</div>
         `;
-
-        const nextBtn = document.getElementById('round-next-btn');
-        nextBtn.textContent = isGameOver ? 'Neues Spiel / Revanche' : 'Nächste Runde';
-      } else {
-        modal.classList.add('hidden');
       }
-    }
-
-    function breakdownRow(label, v1, v2) {
-      return `
-        <div class="grid grid-cols-3 gap-2 px-2.5 py-1.5 rounded-lg bg-black/30">
-          <span class="text-emerald-100/85">${label}</span>
-          <span class="text-center font-bold">${v1}</span>
-          <span class="text-center font-bold">${v2}</span>
-        </div>
-      `;
-    }
-
-    // -------------------- UI-AKTIONEN --------------------
-    function showView(view) {
-      currentView = view;
-      document.getElementById('view-lobby').classList.toggle('hidden', view !== 'lobby');
-      document.getElementById('view-rules').classList.toggle('hidden', view !== 'rules');
-      document.getElementById('view-waiting').classList.toggle('hidden', view !== 'waiting');
-      document.getElementById('view-game').classList.toggle('hidden', view !== 'game');
-    }
-
-    window.onPlayerCardClick = (idx) => {
-      if (!gameState || gameState.status !== 'playing' || gameState.turn !== myRole) return;
-      ensureAudio();
-      if (mode === 'online' && myRole === 1) {
-        sendToPeer({ type: 'playCard', cardIndex: idx });
-        return;
-      }
-      if (applyMove(myRole, idx)) {
-        persistState();
-      }
-    };
-
-    window.startLocalGame = () => {
-      ensureAudio();
-      cleanupPeer();
-      playerName = document.getElementById('lobby-name-input').value.trim() || 'Spieler';
-      targetScore = parseInt(document.getElementById('lobby-target-score').value, 10) || 101;
-      mode = 'local';
-      myRole = 0;
-      lastDealSeq = -1;
-      lastCaptureId = null;
-      lastEventId = null;
-      lastTableCount = 0;
-
-      gameState = buildInitialRoundState([0, 0], 1, 0, [playerName, 'Pişti-KI'], targetScore);
-      showView('game');
-      renderGame();
-      maybeScheduleBot();
-    };
-
-    window.createOnlineRoom = () => {
-      ensureAudio();
-      if (typeof Peer === 'undefined') {
-        showToast('PeerJS konnte nicht geladen werden.');
-        setOnlineStatusNote('PeerJS CDN nicht erreichbar.', true);
-        return;
-      }
-      cleanupPeer();
-      playerName = document.getElementById('lobby-name-input').value.trim() || 'Host';
-      targetScore = parseInt(document.getElementById('lobby-target-score').value, 10) || 101;
-      roomCode = generateRoomCode();
-      mode = 'online';
-      myRole = 0;
-      lastDealSeq = -1;
-      lastCaptureId = null;
-      lastEventId = null;
-      lastTableCount = 0;
-
-      gameState = buildInitialRoundState([0, 0], 1, 0, [playerName, 'Wartet...'], targetScore);
-      gameState.status = 'waiting';
-
-      document.getElementById('waiting-room-code').textContent = roomCode;
-      document.getElementById('waiting-status-text').textContent = 'Verbinde mit PeerJS-Server...';
-      setOnlineStatusNote('Erstelle Raum...');
-      showView('waiting');
-
-      peer = new Peer(PEER_PREFIX + roomCode);
-      peer.on('open', () => {
-        document.getElementById('waiting-status-text').textContent = 'Warte auf Gegner...';
-        setOnlineStatusNote(`Raum ${roomCode} bereit – warte auf Gegner.`);
-      });
-      peer.on('connection', (incoming) => {
-        if (conn && conn.open) { incoming.close(); return; }
-        setupConnectionHandlers(incoming, true);
-      });
-      peer.on('error', (err) => {
-        if (err && err.type === 'unavailable-id') {
-          window.createOnlineRoom();
-        } else {
-          document.getElementById('waiting-status-text').textContent = 'Verbindungsfehler.';
-          setOnlineStatusNote('Verbindungsfehler – bitte erneut versuchen.', true);
-          showToast('Verbindungsfehler beim Erstellen.');
-        }
-      });
-    };
-
-    window.joinOnlineRoom = () => {
-      ensureAudio();
-      if (typeof Peer === 'undefined') {
-        showToast('PeerJS konnte nicht geladen werden.');
-        setOnlineStatusNote('PeerJS CDN nicht erreichbar.', true);
-        return;
-      }
-      const code = document.getElementById('join-code-input').value.trim().toUpperCase();
-      if (code.length !== 4) {
-        showToast('Bitte gib einen 4-stelligen Code ein.');
-        return;
-      }
-      cleanupPeer();
-      playerName = document.getElementById('lobby-name-input').value.trim() || 'Gast';
-      roomCode = code;
-      mode = 'online';
-      myRole = 1;
-      lastDealSeq = -1;
-      lastCaptureId = null;
-      lastEventId = null;
-      lastTableCount = 0;
-
-      setOnlineStatusNote(`Verbinde mit Raum ${code}...`);
-      showToast(`Verbinde mit Raum ${code}...`);
-
-      peer = new Peer();
-      peer.on('open', () => {
-        const hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
-        setupConnectionHandlers(hostConn, false);
-      });
-      peer.on('error', (err) => {
-        if (err && err.type === 'peer-unavailable') {
-          setOnlineStatusNote(`Raum "${code}" nicht gefunden oder Host offline.`, true);
-          showToast(`Raum "${code}" nicht gefunden!`);
-        } else {
-          setOnlineStatusNote('Verbindungsfehler aufgetreten.', true);
-          showToast('Verbindungsfehler beim Beitreten.');
-        }
-      });
-    };
-
-    window.startNextRound = () => {
-      if (!gameState) return;
-      if (mode === 'online' && myRole === 1) {
-        sendToPeer({ type: 'nextRound' });
-        return;
-      }
-      if (gameState.status === 'game_over') {
-        gameState = buildInitialRoundState([0, 0], 1, 0, gameState.names, gameState.targetScore);
-      } else {
-        const nextStarter = gameState.starterIndex === 0 ? 1 : 0;
-        gameState = buildInitialRoundState(
-          gameState.scores,
-          gameState.roundNumber + 1,
-          nextStarter,
-          gameState.names,
-          gameState.targetScore
-        );
-      }
-      lastDealSeq = -1;
-      lastEventId = null;
-      lastTableCount = 0;
-      persistState();
-    };
-
-    window.copyRoomCode = () => {
-      if (!roomCode) return;
-      const input = document.createElement('input');
-      input.value = roomCode;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
-      showToast(`Code "${roomCode}" kopiert!`);
-    };
-
-    window.leaveToLobby = () => {
-      clearTimeout(botTimer);
-      cleanupPeer();
-      mode = 'lobby';
-      roomCode = null;
-      gameState = null;
-      document.getElementById('mode-badge').classList.add('hidden');
-      const headerStats = document.getElementById('header-game-stats');
-      headerStats.classList.add('hidden');
-      headerStats.classList.remove('flex');
-      document.getElementById('modal-round').classList.add('hidden');
-      document.getElementById('header-room-info').textContent = 'Türkisches Kartenspiel';
-      setOnlineStatusNote(typeof Peer !== 'undefined' ? 'PeerJS bereit ✓ (kein Login / keine API-Keys nötig)' : 'Offline/KI bereit (PeerJS nicht geladen).');
-      showView('lobby');
-    };
-
-    window.openRulesPage = () => {
-      if (currentView !== 'rules') previousView = currentView;
       showView('rules');
     };
 
-    window.closeRulesPage = () => {
-      showView(previousView || 'lobby');
+    window.closeRules = () => showView(prevView || 'hub');
+
+    window.copyRoomCode = () => {
+      if (!currentRoomCode) return;
+      const inp = document.createElement('input');
+      inp.value = currentRoomCode;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      showToast(`Code "${currentRoomCode}" kopiert!`);
     };
 
+    // ==================== EINSTELLUNGEN ====================
     window.openSettings = () => {
       document.getElementById('settings-name-input').value = playerName;
-      updateTargetScoreButtons(targetScore);
+      updateDiffButtons();
       document.getElementById('modal-settings').classList.remove('hidden');
     };
+    window.closeSettings = () => document.getElementById('modal-settings').classList.add('hidden');
 
-    window.closeSettings = () => {
-      document.getElementById('modal-settings').classList.add('hidden');
-    };
-
-    window.savePlayerName = () => {
+    window.saveGlobalName = () => {
       const val = document.getElementById('settings-name-input').value.trim();
       if (!val) return;
       playerName = val;
-      document.getElementById('lobby-name-input').value = val;
-      if (gameState) {
-        if (mode === 'online' && myRole === 1) {
-          sendToPeer({ type: 'rename', name: val });
-        } else {
-          gameState.names[myRole] = val;
-          persistState();
-        }
-      }
+      document.getElementById('pisti-name-input').value = val;
+      document.getElementById('durak-name-input').value = val;
       showToast('Name gespeichert!');
     };
 
@@ -1430,34 +896,866 @@
         : 'px-3 py-1 rounded-xl bg-white/15 text-white/70 font-black text-xs';
     };
 
-    function updateTargetScoreButtons(val) {
-      document.querySelectorAll('[data-target-btn]').forEach((btn) => {
-        const active = parseInt(btn.getAttribute('data-target-btn'), 10) === val;
+    function updateDiffButtons() {
+      document.querySelectorAll('[data-diff-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-diff-btn') === globalDifficulty;
         btn.className = active
-          ? 'py-2 rounded-xl border border-amber-400 bg-amber-400 text-slate-950 text-xs font-black transition'
-          : 'py-2 rounded-xl border border-white/15 bg-white/5 text-white/80 text-xs font-black transition hover:bg-white/15';
+          ? 'py-2 rounded-xl border border-amber-400 bg-amber-400 text-slate-950 text-xs font-black'
+          : 'py-2 rounded-xl border border-white/15 bg-white/5 text-white/80 text-xs font-black';
       });
     }
 
-    window.setTargetScore = (val) => {
-      targetScore = val;
-      document.getElementById('lobby-target-score').value = String(val);
-      updateTargetScoreButtons(val);
-      if (gameState && (mode === 'local' || myRole === 0)) {
-        gameState.targetScore = val;
-        persistState();
+    window.setGlobalDifficulty = (d) => {
+      globalDifficulty = d;
+      document.getElementById('durak-difficulty-select').value = d;
+      document.getElementById('durak-online-diff').value = d;
+      updateDiffButtons();
+      if (durakState) {
+        durakState.difficulty = d;
+        document.getElementById('durak-diff-badge').textContent = DIFF_LABEL[d];
       }
-      showToast(`Punktelimit auf ${val} gesetzt`);
+      showToast(`Schwierigkeit: ${DIFF_LABEL[d]}`);
     };
 
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('lobby-name-input').value = playerName;
-      updateTargetScoreButtons(targetScore);
-      if (typeof Peer !== 'undefined') {
-        setOnlineStatusNote('PeerJS bereit ✓ (kein Login / keine API-Keys nötig)');
+    window.handleModalNext = () => {
+      document.getElementById('modal-end').classList.add('hidden');
+      if (activeGame === 'pisti') pistiNextRound();
+      else if (activeGame === 'durak') durakRestart();
+    };
+
+    // =========================================================================
+    //                               SPIEL 1: PIŞTI
+    // =========================================================================
+    let pistiMode = 'local'; // 'local' | 'online'
+    let pistiRole = 0; // 0 Host, 1 Gast/KI
+    let pistiState = null;
+    let pistiBotTimer = null;
+    let pistiLastDeal = -1;
+    let pistiLastCap = null;
+    let pistiLastEvt = null;
+    let pistiLastTable = 0;
+
+    function pistiCreateDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of PISTI_RANKS) d.push({ suit: s, rank: r });
+      return shuffle(d);
+    }
+
+    function pistiBuildRound(scores, roundNo, starter, names, target) {
+      const deck = pistiCreateDeck();
+      const table = deck.splice(0, 4);
+      const hands = [deck.splice(0, 4), deck.splice(0, 4)];
+      return {
+        status: 'playing', roundNo, target, starter, turn: starter,
+        names: [...names], scores: [...scores], deck, table, hands,
+        cap: [[], []], pistis: [0, 0], jPistis: [0, 0], lastCapper: null,
+        dealSeq: 1, capId: null, capBy: null, event: null,
+        msg: `Runde ${roundNo} – ${names[starter]} beginnt!`, breakdown: null
+      };
+    }
+
+    function pistiApplyMove(idx, cardIdx) {
+      if (!pistiState || pistiState.status !== 'playing' || pistiState.turn !== idx) return false;
+      const hand = pistiState.hands[idx];
+      if (!hand || !hand[cardIdx]) return false;
+
+      const played = hand.splice(cardIdx, 1)[0];
+      const prevLen = pistiState.table.length;
+      const top = prevLen ? pistiState.table[prevLen - 1] : null;
+      pistiState.table.push(played);
+
+      if ((top && top.rank === played.rank) || (played.rank === 'J' && prevLen > 0)) {
+        const won = pistiState.table.splice(0);
+        pistiState.cap[idx].push(...won);
+        pistiState.lastCapper = idx;
+        pistiState.capId = Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+        pistiState.capBy = idx;
+        if (prevLen === 1) {
+          if (played.rank === 'J' && top.rank === 'J') {
+            pistiState.jPistis[idx]++;
+            pistiState.event = { id: pistiState.capId, jack: true, text: 'BUBEN-PIŞTI!', sub: '+20 PUNKTE' };
+          } else {
+            pistiState.pistis[idx]++;
+            pistiState.event = { id: pistiState.capId, jack: false, text: 'PIŞTI!', sub: '+10 PUNKTE' };
+          }
+          pistiState.msg = `${pistiState.names[idx]} macht ein Pişti!`;
+        } else {
+          pistiState.event = null;
+          pistiState.msg = `${pistiState.names[idx]} nimmt ${won.length} Karten.`;
+        }
       } else {
-        setOnlineStatusNote('Offline/KI sofort bereit (PeerJS nicht geladen).', true);
+        pistiState.event = null;
+        pistiState.msg = `${pistiState.names[idx]} legt ${SUIT_SYMBOL[played.suit]}${played.rank}.`;
       }
+
+      pistiState.turn = idx === 0 ? 1 : 0;
+
+      if (!pistiState.hands[0].length && !pistiState.hands[1].length) {
+        if (pistiState.deck.length >= 8) {
+          pistiState.hands[0] = pistiState.deck.splice(0, 4);
+          pistiState.hands[1] = pistiState.deck.splice(0, 4);
+          pistiState.dealSeq++;
+          pistiState.msg = 'Neue Karten ausgeteilt!';
+        } else {
+          if (pistiState.table.length && pistiState.lastCapper !== null) {
+            pistiState.cap[pistiState.lastCapper].push(...pistiState.table.splice(0));
+          }
+          const c0 = pistiState.cap[0].length, c1 = pistiState.cap[1].length;
+          const b0 = pistiCalc(pistiState.cap[0], pistiState.pistis[0], pistiState.jPistis[0], c0 > c1);
+          const b1 = pistiCalc(pistiState.cap[1], pistiState.pistis[1], pistiState.jPistis[1], c1 > c0);
+          pistiState.scores[0] += b0.total;
+          pistiState.scores[1] += b1.total;
+          pistiState.breakdown = [b0, b1];
+          const over = (pistiState.scores[0] >= pistiState.target || pistiState.scores[1] >= pistiState.target) && pistiState.scores[0] !== pistiState.scores[1];
+          pistiState.status = over ? 'game_over' : 'round_over';
+        }
+      }
+      return true;
+    }
+
+    function pistiCalc(cards, p, jp, maj) {
+      let aj = 0, c2 = 0, d10 = 0;
+      for (const c of cards) {
+        if (c.rank === 'A' || c.rank === 'J') aj++;
+        if (c.rank === '2' && c.suit === 'C') c2 = 2;
+        if (c.rank === '10' && c.suit === 'D') d10 = 3;
+      }
+      const m = maj ? 3 : 0;
+      const pp = p * 10 + jp * 20;
+      return { count: cards.length, aj, c2, d10, m, pp, total: aj + c2 + d10 + m + pp };
+    }
+
+    function pistiScheduleBot() {
+      clearTimeout(pistiBotTimer);
+      if (pistiMode !== 'local' || !pistiState || pistiState.status !== 'playing' || pistiState.turn !== 1) return;
+      pistiBotTimer = setTimeout(() => {
+        const hand = pistiState.hands[1];
+        const top = pistiState.table.length ? pistiState.table[pistiState.table.length - 1] : null;
+        let pick = top ? hand.findIndex(c => c.rank === top.rank) : -1;
+        if (pick === -1 && pistiState.table.length >= 2) pick = hand.findIndex(c => c.rank === 'J');
+        if (pick === -1) pick = hand.findIndex(c => c.rank !== 'J' && c.rank !== 'A');
+        if (pick === -1) pick = 0;
+        if (pistiApplyMove(1, pick)) {
+          pistiRender();
+          pistiScheduleBot();
+        }
+      }, 650);
+    }
+
+    function pistiBroadcast() {
+      if (pistiMode === 'online' && pistiRole === 0 && pistiState) {
+        sendPeer({ type: 'pisti_state', state: { ...pistiState, hands: [pistiState.hands[0].map(() => null), pistiState.hands[1]] } });
+      }
+    }
+
+    function pistiRender() {
+      if (!pistiState) return;
+      const opp = pistiRole === 0 ? 1 : 0;
+      const isMyTurn = pistiState.status === 'playing' && pistiState.turn === pistiRole;
+      const isNewDeal = pistiState.dealSeq !== pistiLastDeal;
+      if (isNewDeal) pistiLastDeal = pistiState.dealSeq;
+
+      document.getElementById('pisti-opp-name').textContent = pistiState.names[opp];
+      document.getElementById('pisti-opp-score').textContent = pistiState.scores[opp];
+      document.getElementById('pisti-opp-cap').textContent = pistiState.cap[opp].length;
+      document.getElementById('pisti-my-name').textContent = pistiState.names[pistiRole];
+      document.getElementById('pisti-my-score').textContent = pistiState.scores[pistiRole];
+      document.getElementById('pisti-my-cap').textContent = pistiState.cap[pistiRole].length;
+      document.getElementById('pisti-deck-count').textContent = pistiState.deck.length;
+      document.getElementById('pisti-pile-count').textContent = pistiState.table.length;
+      document.getElementById('pisti-deck-stack').style.opacity = pistiState.deck.length ? '1' : '0.18';
+      document.getElementById('pisti-status').textContent = isMyTurn ? 'Du bist am Zug!' : pistiState.msg;
+      document.getElementById('pisti-my-badge').classList.toggle('turn-glow', isMyTurn);
+      document.getElementById('pisti-opp-badge').classList.toggle('turn-glow', pistiState.status === 'playing' && !isMyTurn);
+
+      const mp = pistiState.pistis[pistiRole] + pistiState.jPistis[pistiRole];
+      const op = pistiState.pistis[opp] + pistiState.jPistis[opp];
+      const mpe = document.getElementById('pisti-my-pisti'), ope = document.getElementById('pisti-opp-pisti');
+      mpe.classList.toggle('hidden', mp === 0); mpe.textContent = `${mp} Pişti`;
+      ope.classList.toggle('hidden', op === 0); ope.textContent = `${op} Pişti`;
+
+      document.getElementById('pisti-opp-hand').innerHTML = pistiState.hands[opp].map((_, i) =>
+        cardHTML(null, `sm ${isNewDeal ? 'anim-deal' : ''}`, isNewDeal ? `animation-delay:${i * 70}ms` : '')
+      ).join('');
+
+      const pileEl = document.getElementById('pisti-center-pile');
+      if (!pistiState.table.length) {
+        pileEl.innerHTML = `<div class="w-full h-full rounded-xl border-2 border-dashed border-white/20 flex items-center justify-center text-[10px] text-white/35">Leer</div>`;
+      } else {
+        const s = Math.max(0, pistiState.table.length - 3);
+        let h = '';
+        for (let i = s; i < pistiState.table.length; i++) {
+          const rot = ((i % 3) - 1) * 6;
+          const anim = (i === pistiState.table.length - 1 && pistiState.table.length !== pistiLastTable) ? 'anim-play' : '';
+          h += `<div class="absolute inset-0 ${anim}" style="--rot:${rot}deg;transform:rotate(${rot}deg)">${cardHTML(pistiState.table[i])}</div>`;
+        }
+        pileEl.innerHTML = h;
+      }
+
+      if (pistiState.capId && pistiState.capId !== pistiLastCap) {
+        pistiLastCap = pistiState.capId;
+        if (pistiState.event && pistiState.event.id !== pistiLastEvt) {
+          pistiLastEvt = pistiState.event.id;
+          sfxPisti(pistiState.event.jack);
+          triggerBanner(pistiState.event.text, pistiState.event.sub);
+        } else sfxCapture();
+        const g = document.createElement('div');
+        g.className = `absolute inset-0 pointer-events-none ${pistiState.capBy === pistiRole ? 'anim-capture-me' : 'anim-capture-opp'}`;
+        g.innerHTML = cardHTML(null);
+        pileEl.appendChild(g);
+        setTimeout(() => g.remove(), 440);
+      } else if (pistiState.table.length > pistiLastTable) sfxCard();
+      pistiLastTable = pistiState.table.length;
+
+      const top = pistiState.table.length ? pistiState.table[pistiState.table.length - 1] : null;
+      document.getElementById('pisti-my-hand').innerHTML = pistiState.hands[pistiRole].map((c, i) => {
+        const match = isMyTurn && ((top && top.rank === c.rank) || (c.rank === 'J' && pistiState.table.length > 0));
+        return `<button onclick="pistiClickCard(${i})" class="hand-card-btn ${match ? 'highlight-match' : ''} ${isNewDeal ? 'anim-deal' : ''}" style="${isNewDeal ? `animation-delay:${i * 75}ms` : ''}" ${isMyTurn ? '' : 'disabled'}>${cardHTML(c)}</button>`;
+      }).join('');
+
+      if (pistiState.status === 'round_over' || pistiState.status === 'game_over') {
+        const bm = pistiState.breakdown[pistiRole], bo = pistiState.breakdown[opp];
+        const over = pistiState.status === 'game_over', won = pistiState.scores[pistiRole] > pistiState.scores[opp];
+        if (over && won) sfxWin();
+        document.getElementById('modal-end-emoji').textContent = over ? (won ? '🏆' : '😔') : '📊';
+        document.getElementById('modal-end-title').textContent = over ? (won ? 'Du hast gewonnen!' : `${pistiState.names[opp]} gewinnt`) : `Runde ${pistiState.roundNo} beendet`;
+        document.getElementById('modal-end-sub').textContent = `Stand: ${pistiState.scores[pistiRole]} : ${pistiState.scores[opp]} (Ziel ${pistiState.target})`;
+        document.getElementById('modal-end-body').innerHTML = `
+          <div class="grid grid-cols-3 gap-2 p-2 rounded-xl bg-white/5 font-bold text-[11px]"><span></span><span class="text-center text-amber-300">${pistiState.names[pistiRole]}</span><span class="text-center text-rose-300">${pistiState.names[opp]}</span></div>
+          <div class="grid grid-cols-3 gap-2 px-2 py-1 rounded-lg bg-black/30"><span>Karten / Mehrheit</span><span class="text-center font-bold">${bm.count} (+${bm.m})</span><span class="text-center font-bold">${bo.count} (+${bo.m})</span></div>
+          <div class="grid grid-cols-3 gap-2 px-2 py-1 rounded-lg bg-black/30"><span>A/J + ♣2 + ♦10</span><span class="text-center font-bold">${bm.aj + bm.c2 + bm.d10}</span><span class="text-center font-bold">${bo.aj + bo.c2 + bo.d10}</span></div>
+          <div class="grid grid-cols-3 gap-2 px-2 py-1 rounded-lg bg-black/30"><span>Pişti-Bonus</span><span class="text-center font-bold">${bm.pp}</span><span class="text-center font-bold">${bo.pp}</span></div>
+          <div class="grid grid-cols-3 gap-2 p-2 rounded-xl bg-amber-400/15 font-black"><span>Runde</span><span class="text-center text-amber-300">+${bm.total}</span><span class="text-center text-rose-300">+${bo.total}</span></div>
+        `;
+        document.getElementById('modal-end-next-btn').textContent = over ? 'Neues Spiel' : 'Nächste Runde';
+        document.getElementById('modal-end').classList.remove('hidden');
+      }
+    }
+
+    window.pistiClickCard = (i) => {
+      if (!pistiState || pistiState.status !== 'playing' || pistiState.turn !== pistiRole) return;
+      ensureAudio();
+      if (pistiMode === 'online' && pistiRole === 1) { sendPeer({ type: 'pisti_play', i }); return; }
+      if (pistiApplyMove(pistiRole, i)) { pistiRender(); pistiBroadcast(); pistiScheduleBot(); }
+    };
+
+    window.pistiStartLocal = () => {
+      ensureAudio(); cleanupPeer();
+      playerName = document.getElementById('pisti-name-input').value.trim() || 'Spieler';
+      const target = parseInt(document.getElementById('pisti-target-select').value, 10) || 101;
+      activeGame = 'pisti'; pistiMode = 'local'; pistiRole = 0;
+      pistiLastDeal = -1; pistiLastCap = null; pistiLastEvt = null; pistiLastTable = 0;
+      pistiState = pistiBuildRound([0, 0], 1, 0, [playerName, 'Pişti-KI'], target);
+      showView('pisti-game');
+      pistiRender();
+    };
+
+    window.pistiCreateOnline = () => {
+      ensureAudio(); if (typeof Peer === 'undefined') { showToast('PeerJS nicht verfügbar'); return; }
+      cleanupPeer();
+      playerName = document.getElementById('pisti-name-input').value.trim() || 'Host';
+      const target = parseInt(document.getElementById('pisti-target-select').value, 10) || 101;
+      currentRoomCode = genCode();
+      activeGame = 'pisti'; pistiMode = 'online'; pistiRole = 0;
+      pistiLastDeal = -1; pistiLastCap = null; pistiLastEvt = null; pistiLastTable = 0;
+      pistiState = pistiBuildRound([0, 0], 1, 0, [playerName, 'Wartet...'], target);
+      pistiState.status = 'waiting';
+
+      document.getElementById('waiting-title').textContent = 'Pişti – Warte auf Gegner';
+      document.getElementById('waiting-room-code').textContent = currentRoomCode;
+      document.getElementById('waiting-status-text').textContent = 'Verbinde mit PeerJS...';
+      document.getElementById('waiting-durak-options').classList.add('hidden');
+      showView('waiting');
+
+      peer = new Peer('pisti-hub-' + currentRoomCode);
+      peer.on('open', () => document.getElementById('waiting-status-text').textContent = 'Warte auf Mitspieler...');
+      peer.on('connection', (c) => {
+        if (conn && conn.open) { c.close(); return; }
+        conn = c;
+        conn.on('data', (m) => {
+          if (m.type === 'pisti_join') {
+            pistiState.names[1] = String(m.name || 'Gast').slice(0, 16);
+            pistiState.status = 'playing';
+            showView('pisti-game'); pistiRender(); pistiBroadcast();
+          } else if (m.type === 'pisti_play' && pistiApplyMove(1, m.i)) {
+            pistiRender(); pistiBroadcast();
+          } else if (m.type === 'pisti_next') pistiNextRound();
+        });
+      });
+      peer.on('error', () => showToast('PeerJS Verbindungsfehler'));
+    };
+
+    window.pistiJoinOnline = () => {
+      ensureAudio(); if (typeof Peer === 'undefined') { showToast('PeerJS nicht verfügbar'); return; }
+      const code = document.getElementById('pisti-join-code').value.trim().toUpperCase();
+      if (code.length !== 4) { showToast('Bitte 4-stelligen Code eingeben'); return; }
+      cleanupPeer();
+      playerName = document.getElementById('pisti-name-input').value.trim() || 'Gast';
+      currentRoomCode = code; activeGame = 'pisti'; pistiMode = 'online'; pistiRole = 1;
+      pistiLastDeal = -1; pistiLastCap = null; pistiLastEvt = null; pistiLastTable = 0;
+
+      peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect('pisti-hub-' + code, { reliable: true });
+        conn.on('open', () => sendPeer({ type: 'pisti_join', name: playerName }));
+        conn.on('data', (m) => {
+          if (m.type === 'pisti_state') {
+            pistiState = m.state;
+            if (currentView !== 'rules') showView('pisti-game');
+            pistiRender();
+          }
+        });
+      });
+      peer.on('error', () => showToast('Raum nicht gefunden'));
+    };
+
+    function pistiNextRound() {
+      if (pistiMode === 'online' && pistiRole === 1) { sendPeer({ type: 'pisti_next' }); return; }
+      if (pistiState.status === 'game_over') {
+        pistiState = pistiBuildRound([0, 0], 1, 0, pistiState.names, pistiState.target);
+      } else {
+        pistiState = pistiBuildRound(pistiState.scores, pistiState.roundNo + 1, pistiState.starter === 0 ? 1 : 0, pistiState.names, pistiState.target);
+      }
+      pistiLastDeal = -1; pistiLastTable = 0;
+      pistiRender(); pistiBroadcast(); pistiScheduleBot();
+    }
+
+    // =========================================================================
+    //                               SPIEL 2: DURAK (Podkidnoy)
+    // =========================================================================
+    let durakMode = 'local'; // 'local' | 'online'
+    let durakMySeat = 0;
+    let durakState = null;
+    let durakBotTimer = null;
+
+    function durakCreateDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of DURAK_RANKS) d.push({ suit: s, rank: r, val: DURAK_RANK_VAL[r] });
+      return shuffle(d);
+    }
+
+    function durakCanBeat(atkCard, defCard, trumpSuit) {
+      if (defCard.suit === atkCard.suit) return defCard.val > atkCard.val;
+      if (defCard.suit === trumpSuit && atkCard.suit !== trumpSuit) return true;
+      return false;
+    }
+
+    function durakActivePlayers(st) {
+      const list = [];
+      for (let i = 0; i < st.players.length; i++) {
+        if (!st.players[i].out) list.push(i);
+      }
+      return list;
+    }
+
+    function durakNextActive(st, fromSeat) {
+      const n = st.players.length;
+      for (let k = 1; k <= n; k++) {
+        const idx = (fromSeat + k) % n;
+        if (!st.players[idx].out) return idx;
+      }
+      return fromSeat;
+    }
+
+    function durakBuildGame(playerConfigs, difficulty) {
+      const deck = durakCreateDeck();
+      const trumpCard = deck[deck.length - 1];
+      const trumpSuit = trumpCard.suit;
+      const players = playerConfigs.map(cfg => ({
+        name: cfg.name,
+        isBot: !!cfg.isBot,
+        hand: deck.splice(0, 6),
+        out: false
+      }));
+
+      // Niedrigster Trumpf startet
+      let attacker = 0, minVal = 99;
+      players.forEach((p, idx) => {
+        p.hand.forEach(c => {
+          if (c.suit === trumpSuit && c.val < minVal) { minVal = c.val; attacker = idx; }
+        });
+      });
+      const defender = (attacker + 1) % players.length;
+
+      return {
+        status: 'playing', // 'playing' | 'over'
+        difficulty,
+        trumpSuit,
+        trumpCard,
+        deck,
+        players,
+        attacker,
+        defender,
+        pairs: [], // [{ atk, def }]
+        passed: [], // seat indices die in dieser Runde gepasst haben
+        defenderTook: false,
+        discarded: [],
+        loser: null,
+        msg: `${players[attacker].name} greift ${players[defender].name} an!`
+      };
+    }
+
+    function durakSortHand(hand, trumpSuit) {
+      hand.sort((a, b) => {
+        const ta = a.suit === trumpSuit ? 1 : 0;
+        const tb = b.suit === trumpSuit ? 1 : 0;
+        if (ta !== tb) return ta - tb;
+        if (a.val !== b.val) return a.val - b.val;
+        return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
+      });
+    }
+
+    function durakRefillHands(st) {
+      // Reihenfolge: Angreifer, dann reihum, zuletzt Verteidiger
+      const order = [];
+      order.push(st.attacker);
+      let cur = durakNextActive(st, st.attacker);
+      while (cur !== st.attacker) {
+        if (cur !== st.defender) order.push(cur);
+        cur = durakNextActive(st, cur);
+      }
+      if (!st.players[st.defender].out) order.push(st.defender);
+
+      for (const seat of order) {
+        const p = st.players[seat];
+        while (p.hand.length < 6 && st.deck.length > 0) {
+          p.hand.push(st.deck.shift());
+        }
+        if (p.hand.length === 0 && st.deck.length === 0) p.out = true;
+      }
+    }
+
+    function durakCheckGameOver(st) {
+      const alive = durakActivePlayers(st);
+      if (alive.length <= 1 && st.deck.length === 0) {
+        st.status = 'over';
+        st.loser = alive.length === 1 ? alive[0] : null;
+        st.msg = st.loser !== null ? `${st.players[st.loser].name} ist der Durak!` : 'Unentschieden!';
+        return true;
+      }
+      return false;
+    }
+
+    function durakEndBout(st) {
+      const allTableCards = [];
+      st.pairs.forEach(pr => { allTableCards.push(pr.atk); if (pr.def) allTableCards.push(pr.def); });
+
+      if (st.defenderTook) {
+        st.players[st.defender].hand.push(...allTableCards);
+        sfxCapture();
+      } else {
+        st.discarded.push(...allTableCards);
+        sfxCapture();
+      }
+
+      const oldDef = st.defender;
+      const took = st.defenderTook;
+      st.pairs = [];
+      st.passed = [];
+      st.defenderTook = false;
+
+      durakRefillHands(st);
+      if (durakCheckGameOver(st)) return;
+
+      st.attacker = took ? durakNextActive(st, oldDef) : (st.players[oldDef].out ? durakNextActive(st, oldDef) : oldDef);
+      st.defender = durakNextActive(st, st.attacker);
+      st.msg = `${st.players[st.attacker].name} greift ${st.players[st.defender].name} an!`;
+    }
+
+    function durakTableRanks(st) {
+      const set = new Set();
+      st.pairs.forEach(p => { set.add(p.atk.rank); if (p.def) set.add(p.def.rank); });
+      return set;
+    }
+
+    function durakPlayCard(seat, cardIdx) {
+      const st = durakState;
+      if (!st || st.status !== 'playing') return false;
+      const p = st.players[seat];
+      if (!p || p.out || !p.hand[cardIdx]) return false;
+      const card = p.hand[cardIdx];
+      const openPairIdx = st.pairs.findIndex(pr => !pr.def);
+
+      // Verteidiger versucht zu schlagen
+      if (seat === st.defender) {
+        if (st.defenderTook || openPairIdx === -1) return false;
+        if (!durakCanBeat(st.pairs[openPairIdx].atk, card, st.trumpSuit)) { sfxError(); return false; }
+        st.pairs[openPairIdx].def = p.hand.splice(cardIdx, 1)[0];
+        st.passed = []; // Nach Abwehr dürfen Angreifer neu nachwerfen
+        sfxCard();
+        st.msg = `${p.name} schlägt mit ${SUIT_SYMBOL[card.suit]}${card.rank}.`;
+        if (st.players[st.defender].hand.length === 0) durakEndBout(st);
+        return true;
+      }
+
+      // Angreifer / Nachwerfer
+      const defHandLen = st.players[st.defender].hand.length;
+      if (st.pairs.length >= 6) return false;
+      const openCount = st.pairs.filter(pr => !pr.def).length;
+      if (openCount >= defHandLen) return false;
+
+      if (st.pairs.length === 0) {
+        if (seat !== st.attacker) return false;
+      } else {
+        const ranks = durakTableRanks(st);
+        if (!ranks.has(card.rank)) { sfxError(); return false; }
+      }
+
+      st.pairs.push({ atk: p.hand.splice(cardIdx, 1)[0], def: null });
+      st.passed = st.passed.filter(s => s !== seat);
+      sfxCard();
+      st.msg = `${p.name} legt ${SUIT_SYMBOL[card.suit]}${card.rank} auf den Tisch.`;
+      return true;
+    }
+
+    function durakPlayerTake(seat) {
+      const st = durakState;
+      if (!st || st.status !== 'playing' || seat !== st.defender) return false;
+      if (!st.pairs.some(pr => !pr.def)) return false;
+      st.defenderTook = true;
+      st.msg = `${st.players[seat].name} nimmt die Karten.`;
+      durakEndBout(st);
+      return true;
+    }
+
+    function durakPlayerPass(seat) {
+      const st = durakState;
+      if (!st || st.status !== 'playing' || seat === st.defender) return false;
+      if (st.pairs.length === 0) return false;
+      if (!st.passed.includes(seat)) st.passed.push(seat);
+
+      // Prüfen ob alle offenen Paare geschlagen sind (oder Verteidiger bereits nimmt)
+      const allDefended = st.pairs.every(pr => !!pr.def);
+      const activeAttackers = durakActivePlayers(st).filter(s => s !== st.defender && st.players[s].hand.length > 0);
+      const allPassed = activeAttackers.every(s => st.passed.includes(s));
+
+      if (allDefended && allPassed) {
+        durakEndBout(st);
+      } else {
+        st.msg = `${st.players[seat].name} sagt Fertig.`;
+      }
+      return true;
+    }
+
+    // -------------------- DURAK KI (Leicht / Mittel / Schwer) --------------------
+    function durakChooseAttackIdx(st, seat) {
+      const hand = st.players[seat].hand;
+      const diff = st.difficulty;
+      const candidates = [];
+      const ranks = durakTableRanks(st);
+
+      hand.forEach((c, i) => {
+        if (st.pairs.length === 0) {
+          if (seat === st.attacker) candidates.push({ i, c });
+        } else if (ranks.has(c.rank)) {
+          candidates.push({ i, c });
+        }
+      });
+      if (!candidates.length) return -1;
+
+      if (diff === 'easy') {
+        if (st.pairs.length > 0 && Math.random() < 0.5) return -1;
+        return candidates[Math.floor(Math.random() * candidates.length)].i;
+      }
+
+      // Bei Schwer: keine hohen Trümpfe verschwenden beim Nachwerfen
+      if (diff === 'hard' && st.pairs.length > 0) {
+        const safe = candidates.filter(x => !(x.c.suit === st.trumpSuit && x.c.val >= 11 && st.deck.length > 0));
+        if (!safe.length) return -1;
+        safe.sort((a, b) => (a.c.suit === st.trumpSuit ? 100 : 0) + a.c.val - ((b.c.suit === st.trumpSuit ? 100 : 0) + b.c.val));
+        return safe[0].i;
+      }
+
+      candidates.sort((a, b) => (a.c.suit === st.trumpSuit ? 100 : 0) + a.c.val - ((b.c.suit === st.trumpSuit ? 100 : 0) + b.c.val));
+      if (diff === 'medium' && st.pairs.length > 0 && candidates[0].c.suit === st.trumpSuit && st.deck.length > 4) return -1;
+      return candidates[0].i;
+    }
+
+    function durakChooseDefenseIdx(st, seat, atkCard) {
+      const hand = st.players[seat].hand;
+      const diff = st.difficulty;
+      const valid = [];
+      hand.forEach((c, i) => { if (durakCanBeat(atkCard, c, st.trumpSuit)) valid.push({ i, c }); });
+      if (!valid.length) return -1;
+
+      if (diff === 'easy') {
+        if (Math.random() < 0.25 && st.pairs.length >= 2) return -1;
+        return valid[Math.floor(Math.random() * valid.length)].i;
+      }
+
+      valid.sort((a, b) => (a.c.suit === st.trumpSuit ? 100 : 0) + a.c.val - ((b.c.suit === st.trumpSuit ? 100 : 0) + b.c.val));
+      // Schwer: wenn nur hoher Trumpf übrig ist und noch früh im Spiel -> ggf. taktisch nehmen
+      if (diff === 'hard' && valid[0].c.suit === st.trumpSuit && valid[0].c.val >= 13 && st.deck.length > 10 && st.pairs.length <= 2) {
+        return -1;
+      }
+      return valid[0].i;
+    }
+
+    function durakScheduleBot() {
+      clearTimeout(durakBotTimer);
+      if (!durakState || durakState.status !== 'playing') return;
+      if (durakMode === 'online' && durakMySeat !== 0) return;
+
+      durakBotTimer = setTimeout(() => {
+        const st = durakState;
+        if (!st || st.status !== 'playing') return;
+
+        // 1. Verteidiger-Bot
+        const openIdx = st.pairs.findIndex(pr => !pr.def);
+        if (openIdx !== -1 && st.players[st.defender].isBot && !st.players[st.defender].out) {
+          const pick = durakChooseDefenseIdx(st, st.defender, st.pairs[openIdx].atk);
+          if (pick !== -1) durakPlayCard(st.defender, pick);
+          else durakPlayerTake(st.defender);
+          durakRender(); durakBroadcast(); durakScheduleBot();
+          return;
+        }
+
+        // 2. Angreifer-Bot (erster Angriff oder Nachwerfen)
+        if (st.pairs.length === 0) {
+          if (st.players[st.attacker].isBot) {
+            const pick = durakChooseAttackIdx(st, st.attacker);
+            if (pick !== -1) { durakPlayCard(st.attacker, pick); durakRender(); durakBroadcast(); durakScheduleBot(); }
+          }
+          return;
+        }
+
+        if (openIdx === -1) {
+          const bots = durakActivePlayers(st).filter(s => s !== st.defender && st.players[s].isBot && !st.passed.includes(s));
+          for (const b of bots) {
+            const pick = durakChooseAttackIdx(st, b);
+            if (pick !== -1 && durakPlayCard(b, pick)) {
+              durakRender(); durakBroadcast(); durakScheduleBot();
+              return;
+            }
+            durakPlayerPass(b);
+            durakRender(); durakBroadcast(); durakScheduleBot();
+            return;
+          }
+        }
+      }, 650);
+    }
+
+    function durakBroadcast() {
+      if (durakMode === 'online' && durakMySeat === 0 && durakState) {
+        const sanitized = {
+          ...durakState,
+          players: durakState.players.map((p, idx) => idx === 1 ? p : { ...p, hand: p.hand.map(() => null) })
+        };
+        sendPeer({ type: 'durak_state', state: sanitized });
+      }
+    }
+
+    function durakRender() {
+      const st = durakState;
+      if (!st) return;
+      document.getElementById('durak-diff-badge').textContent = DIFF_LABEL[st.difficulty] || 'Mittel';
+      document.getElementById('durak-deck-count').textContent = st.deck.length;
+      document.getElementById('durak-trump-symbol').textContent = SUIT_SYMBOL[st.trumpSuit];
+      document.getElementById('durak-trump-card').innerHTML = st.deck.length > 0 ? cardHTML(st.trumpCard, 'sm') : '';
+      document.getElementById('durak-deck-back').style.opacity = st.deck.length > 1 ? '1' : '0.18';
+      document.getElementById('durak-status').textContent = st.msg;
+
+      // Gegner anzeigen
+      const oppsEl = document.getElementById('durak-opponents');
+      let oppsHtml = '';
+      st.players.forEach((p, idx) => {
+        if (idx === durakMySeat) return;
+        const role = idx === st.defender ? 'Verteidiger' : (idx === st.attacker ? 'Angreifer' : (p.out ? 'Fertig' : 'Nachwerfer'));
+        const glow = (idx === st.defender && st.pairs.some(pr => !pr.def)) || (idx === st.attacker && st.pairs.length === 0) ? 'turn-glow' : '';
+        oppsHtml += `
+          <div class="px-3 py-1.5 rounded-2xl bg-black/40 border border-white/15 flex items-center gap-2 text-xs ${glow}">
+            <span class="font-bold text-white">${p.name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-emerald-200">${role}</span>
+            <span class="text-amber-300 font-black">${p.hand.length} 🃏</span>
+          </div>
+        `;
+      });
+      oppsEl.innerHTML = oppsHtml;
+
+      // Kampfpaare
+      const pairsEl = document.getElementById('durak-table-pairs');
+      if (!st.pairs.length) {
+        pairsEl.innerHTML = `<span class="text-xs text-white/40 font-semibold">Leerer Tisch – Angreifer startet</span>`;
+      } else {
+        pairsEl.innerHTML = st.pairs.map(pr => `
+          <div class="relative w-[var(--card-sm-w)] h-[calc(var(--card-sm-h)+14px)]">
+            <div class="absolute top-0 left-0 anim-play">${cardHTML(pr.atk, 'sm')}</div>
+            ${pr.def ? `<div class="absolute top-3 left-2 anim-play rotate-6 z-10">${cardHTML(pr.def, 'sm')}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Aktions-Button (Nehmen / Fertig)
+      const btn = document.getElementById('durak-action-btn');
+      const isDef = durakMySeat === st.defender;
+      const openUnbeaten = st.pairs.some(pr => !pr.def);
+      if (st.status === 'playing' && isDef && openUnbeaten) {
+        btn.className = 'px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm shadow-lg';
+        btn.textContent = 'Nehmen';
+      } else if (st.status === 'playing' && !isDef && st.pairs.length > 0 && !openUnbeaten && !st.passed.includes(durakMySeat)) {
+        btn.className = 'px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg';
+        btn.textContent = 'Fertig / Bito';
+      } else {
+        btn.className = 'hidden';
+      }
+
+      // Eigene Hand
+      const me = st.players[durakMySeat];
+      if (me && me.hand.every(Boolean)) durakSortHand(me.hand, st.trumpSuit);
+      document.getElementById('durak-my-name').textContent = me ? me.name : playerName;
+      document.getElementById('durak-my-role').textContent = durakMySeat === st.defender ? 'Verteidiger' : (durakMySeat === st.attacker ? 'Angreifer' : (me && me.out ? 'Fertig!' : 'Nachwerfer'));
+      const openPair = st.pairs.find(pr => !pr.def);
+      const ranks = durakTableRanks(st);
+
+      document.getElementById('durak-my-hand').innerHTML = (me ? me.hand : []).map((c, i) => {
+        let canPlay = false;
+        if (st.status === 'playing' && !me.out) {
+          if (isDef && openPair) canPlay = durakCanBeat(openPair.atk, c, st.trumpSuit);
+          else if (!isDef && st.pairs.length < 6) {
+            if (st.pairs.length === 0) canPlay = durakMySeat === st.attacker;
+            else canPlay = ranks.has(c.rank) && st.pairs.filter(pr => !pr.def).length < st.players[st.defender].hand.length;
+          }
+        }
+        return `<button onclick="durakClickCard(${i})" class="hand-card-btn ${canPlay ? 'highlight-match' : ''}" ${canPlay ? '' : 'disabled'}>${cardHTML(c)}</button>`;
+      }).join('');
+
+      if (st.status === 'over') {
+        const iLost = st.loser === durakMySeat;
+        if (!iLost) sfxWin();
+        document.getElementById('modal-end-emoji').textContent = iLost ? '🃏' : '🏆';
+        document.getElementById('modal-end-title').textContent = iLost ? 'Du bist der Durak!' : 'Du hast gewonnen!';
+        document.getElementById('modal-end-sub').textContent = st.loser !== null ? `${st.players[st.loser].name} hat als Letzter noch Karten.` : 'Unentschieden!';
+        document.getElementById('modal-end-body').innerHTML = '';
+        document.getElementById('modal-end-next-btn').textContent = 'Nochmal spielen';
+        document.getElementById('modal-end').classList.remove('hidden');
+      }
+    }
+
+    window.durakClickCard = (i) => {
+      ensureAudio();
+      if (durakMode === 'online' && durakMySeat === 1) { sendPeer({ type: 'durak_play', i }); return; }
+      if (durakPlayCard(durakMySeat, i)) { durakRender(); durakBroadcast(); durakScheduleBot(); }
+    };
+
+    window.durakActionButtonClick = () => {
+      ensureAudio();
+      if (!durakState) return;
+      const isDef = durakMySeat === durakState.defender;
+      if (durakMode === 'online' && durakMySeat === 1) {
+        sendPeer({ type: isDef ? 'durak_take' : 'durak_pass' });
+        return;
+      }
+      const ok = isDef ? durakPlayerTake(durakMySeat) : durakPlayerPass(durakMySeat);
+      if (ok) { durakRender(); durakBroadcast(); durakScheduleBot(); }
+    };
+
+    window.durakStartLocal = () => {
+      ensureAudio(); cleanupPeer();
+      playerName = document.getElementById('durak-name-input').value.trim() || 'Spieler';
+      const botCount = parseInt(document.getElementById('durak-offline-bots').value, 10) || 2;
+      const diff = document.getElementById('durak-difficulty-select').value || globalDifficulty;
+      globalDifficulty = diff;
+      const cfgs = [{ name: playerName, isBot: false }];
+      for (let i = 1; i <= botCount; i++) cfgs.push({ name: `KI ${i}`, isBot: true });
+
+      activeGame = 'durak'; durakMode = 'local'; durakMySeat = 0;
+      durakState = durakBuildGame(cfgs, diff);
+      showView('durak-game');
+      durakRender();
+      durakScheduleBot();
+    };
+
+    let durakGuestName = null;
+    window.durakCreateOnline = () => {
+      ensureAudio(); if (typeof Peer === 'undefined') { showToast('PeerJS nicht verfügbar'); return; }
+      cleanupPeer();
+      playerName = document.getElementById('durak-name-input').value.trim() || 'Host';
+      durakGuestName = null;
+      currentRoomCode = genCode();
+      activeGame = 'durak'; durakMode = 'online'; durakMySeat = 0;
+
+      document.getElementById('waiting-title').textContent = 'Durak – Online Lobby';
+      document.getElementById('waiting-room-code').textContent = currentRoomCode;
+      document.getElementById('waiting-status-text').textContent = 'Warte auf Mitspieler...';
+      document.getElementById('waiting-durak-options').classList.remove('hidden');
+      document.getElementById('durak-online-diff').value = globalDifficulty;
+      document.getElementById('durak-host-start-btn').classList.add('hidden');
+      showView('waiting');
+
+      peer = new Peer('durak-hub-' + currentRoomCode);
+      peer.on('connection', (c) => {
+        if (conn && conn.open) { c.close(); return; }
+        conn = c;
+        conn.on('data', (m) => {
+          if (m.type === 'durak_join') {
+            durakGuestName = String(m.name || 'Gast').slice(0, 16);
+            document.getElementById('waiting-status-text').textContent = `${durakGuestName} ist beigetreten! Wähle KI-Anzahl & starte.`;
+            document.getElementById('durak-host-start-btn').classList.remove('hidden');
+          } else if (m.type === 'durak_play' && durakPlayCard(1, m.i)) {
+            durakRender(); durakBroadcast(); durakScheduleBot();
+          } else if (m.type === 'durak_take' && durakPlayerTake(1)) {
+            durakRender(); durakBroadcast(); durakScheduleBot();
+          } else if (m.type === 'durak_pass' && durakPlayerPass(1)) {
+            durakRender(); durakBroadcast(); durakScheduleBot();
+          } else if (m.type === 'durak_restart') durakRestart();
+        });
+      });
+      peer.on('error', () => showToast('PeerJS Verbindungsfehler'));
+    };
+
+    window.durakHostStartOnlineGame = () => {
+      const extraBots = parseInt(document.getElementById('durak-online-extra-bots').value, 10) || 0;
+      const diff = document.getElementById('durak-online-diff').value || globalDifficulty;
+      globalDifficulty = diff;
+      const cfgs = [
+        { name: playerName, isBot: false },
+        { name: durakGuestName || 'Gast', isBot: false }
+      ];
+      for (let i = 1; i <= extraBots; i++) cfgs.push({ name: `KI ${i}`, isBot: true });
+      durakState = durakBuildGame(cfgs, diff);
+      showView('durak-game');
+      durakRender();
+      durakBroadcast();
+      durakScheduleBot();
+    };
+
+    window.durakJoinOnline = () => {
+      ensureAudio(); if (typeof Peer === 'undefined') { showToast('PeerJS nicht verfügbar'); return; }
+      const code = document.getElementById('durak-join-code').value.trim().toUpperCase();
+      if (code.length !== 4) { showToast('Bitte 4-stelligen Code eingeben'); return; }
+      cleanupPeer();
+      playerName = document.getElementById('durak-name-input').value.trim() || 'Gast';
+      currentRoomCode = code; activeGame = 'durak'; durakMode = 'online'; durakMySeat = 1;
+
+      peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect('durak-hub-' + code, { reliable: true });
+        conn.on('open', () => {
+          sendPeer({ type: 'durak_join', name: playerName });
+          showToast(`Verbunden! Warte auf Host-Start...`);
+        });
+        conn.on('data', (m) => {
+          if (m.type === 'durak_state') {
+            durakState = m.state;
+            if (currentView !== 'rules') showView('durak-game');
+            durakRender();
+          }
+        });
+      });
+      peer.on('error', () => showToast('Raum nicht gefunden'));
+    };
+
+    function durakRestart() {
+      if (durakMode === 'online' && durakMySeat === 1) { sendPeer({ type: 'durak_restart' }); return; }
+      if (!durakState) return;
+      const cfgs = durakState.players.map(p => ({ name: p.name, isBot: p.isBot }));
+      durakState = durakBuildGame(cfgs, durakState.difficulty);
+      durakRender(); durakBroadcast(); durakScheduleBot();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDiffButtons();
+      showView('hub');
     });
   </script>
 </body>
